@@ -21,6 +21,8 @@ npm run db:seed               # optional: SAMPLE demo data
 npm run dev                   # http://localhost:3000
 ```
 
+On the first visit you land on **/setup** to create the owner account. After that, owners add the rest of the team under **Settings > Users**. `/setup` closes itself once a user exists.
+
 The seed data is invented (customers, plates, prices). Replace the route rates with your real rate card.
 
 ## What is in the first release
@@ -33,7 +35,23 @@ The seed data is invented (customers, plates, prices). Replace the route rates w
 | Jobs, customers, route rates, trucks, staff, attendance, maintenance | Placeholder pages |
 | Invoices, payments, expenses, payroll, cash flow, inventory | Placeholder pages |
 | The five reports (sales, expenses, inventory, staff daily, daily operations) | Placeholder pages |
-| Login and roles | Not started (the `User` table exists) |
+| Login, sessions and roles (owner, manager, dispatcher, accountant, store keeper) | Done |
+| Settings: my account (change password), users (add, change role, deactivate, reset password) | Done |
+
+## Login and roles
+
+- Email + password. Passwords are hashed with scrypt; sessions are random tokens in an httpOnly cookie, and only the token hash is stored in the database. Sessions last 14 days.
+- Every request is checked against the database, so deactivating a user or resetting their password signs them out immediately.
+- Failed sign-ins are limited to 5 per email and address per 15 minutes. The counter lives in server memory, so it resets on restart and is per process.
+- Roles decide which pages are open and which sidebar items show. The map is in `src/lib/auth/permissions.ts`.
+
+| Role | Can open |
+| --- | --- |
+| Owner | Everything, including users |
+| Manager | Everything except user management |
+| Dispatcher | Jobs, customers, rates, trucks, attendance, daily operations and staff reports |
+| Accountant | Customers, rates, invoices, payments, expenses, payroll, cash flow, sales and expenses reports |
+| Store keeper | Inventory, maintenance, inventory report |
 
 ## Data model notes
 

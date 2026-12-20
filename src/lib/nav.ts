@@ -1,3 +1,6 @@
+import type { UserRole } from "@/generated/prisma/client";
+import { canAccess } from "@/lib/auth/permissions";
+
 export type NavItem = {
   label: string;
   href: string;
@@ -70,7 +73,17 @@ export const navigation: NavSection[] = [
   },
   {
     title: "System",
-    items: [{ label: "Settings", href: "/settings", icon: "gear" }],
+    items: [
+      {
+        label: "Settings",
+        href: "/settings",
+        icon: "gear",
+        children: [
+          { label: "My Account", href: "/settings/account" },
+          { label: "Users", href: "/settings/users" },
+        ],
+      },
+    ],
   },
 ];
 
@@ -83,4 +96,20 @@ export function findNavLabel(pathname: string): string | null {
     }
   }
   return null;
+}
+
+/** The sidebar a given role should see: allowed pages only, no empty sections. */
+export function navigationFor(role: UserRole): NavSection[] {
+  return navigation
+    .map((section) => ({
+      ...section,
+      items: section.items
+        .map((item) =>
+          item.children
+            ? { ...item, children: item.children.filter((c) => canAccess(role, c.href)) }
+            : item,
+        )
+        .filter((item) => (item.children ? item.children.length > 0 : canAccess(role, item.href))),
+    }))
+    .filter((section) => section.items.length > 0);
 }

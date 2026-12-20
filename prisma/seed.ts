@@ -48,11 +48,6 @@ async function main() {
   await db.truck.deleteMany();
   await db.customer.deleteMany();
   await db.location.deleteMany();
-  await db.user.deleteMany();
-
-  await db.user.create({
-    data: { name: "Chief Executive Operator", email: "owner@kontena.local", role: "OWNER" },
-  });
 
   // ── Locations ──
   const locationNames: [string, string, "PORT" | "DEPOT" | "ICD" | "CFS" | "YARD"][] = [

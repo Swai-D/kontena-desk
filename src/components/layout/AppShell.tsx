@@ -3,8 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+import type { NavSection } from "@/lib/nav";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export type ShellUser = { name: string; roleLabel: string };
+
+export function AppShell({
+  user,
+  navigation,
+  children,
+}: {
+  user: ShellUser;
+  navigation: NavSection[];
+  children: React.ReactNode;
+}) {
   const [mini, setMini] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -25,8 +36,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         onToggleMini={toggleMini}
         onToggleMobile={() => setMobileOpen((v) => !v)}
         mini={mini}
+        user={user}
       />
-      <Sidebar onToggleMini={toggleMini} onClose={() => setMobileOpen(false)} />
+      <Sidebar navigation={navigation} onToggleMini={toggleMini} onClose={() => setMobileOpen(false)} />
       <div
         className={`sidebar-overlay${mobileOpen ? " opened" : ""}`}
         onClick={() => setMobileOpen(false)}
