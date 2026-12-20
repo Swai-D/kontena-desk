@@ -1,0 +1,41 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const [mini, setMini] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // The template styles collapse state from a class on <body>.
+  useEffect(() => {
+    document.body.classList.toggle("mini-sidebar", mini);
+  }, [mini]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-opened", mobileOpen);
+  }, [mobileOpen]);
+
+  const toggleMini = useCallback(() => setMini((v) => !v), []);
+
+  return (
+    <div className={`main-wrapper${mobileOpen ? " slide-nav" : ""}`}>
+      <Topbar
+        onToggleMini={toggleMini}
+        onToggleMobile={() => setMobileOpen((v) => !v)}
+        mini={mini}
+      />
+      <Sidebar onToggleMini={toggleMini} onClose={() => setMobileOpen(false)} />
+      <div
+        className={`sidebar-overlay${mobileOpen ? " opened" : ""}`}
+        onClick={() => setMobileOpen(false)}
+      />
+      <div className="page-wrapper">
+        <main>
+          <div className="p-3 lg:py-6 lg:px-0">{children}</div>
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,461 @@
+// Kontena Desk — data model
+// Money is stored as whole Tanzanian shillings (TZS) in Int columns.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Users ─────────────────────────
+
+enum UserRole {
+  OWNER
+  MANAGER
+  DISPATCHER
+  ACCOUNTANT
+  STORE_KEEPER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String?
+  role         UserRole @default(DISPATCHER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ───────────────────────── Customers & rates ─────────────────────────
+
+enum CustomerType {
+  SHIPPING_LINE
+  CONTAINER_DEPOT
+  CLEARING_AGENT
+}
+
+enum BillingCycle {
+  PER_JOB
+  WEEKLY
+  MONTHLY
+}
+
+model Customer {
+  id               String       @id @default(cuid())
+  name             String
+  type             CustomerType
+  contactPerson    String?
+  phone            String?
+  email            String?
+  tin              String?
+  address          String?
+  billingCycle     BillingCycle @default(MONTHLY)
+  paymentTermsDays Int          @default(30)
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  jobs       Job[]
+  invoices   Invoice[]
+  routeRates RouteRate[]
+}
+
+enum LocationType {
+  PORT
+  DEPOT
+  ICD
+  CFS
+  YARD
+  OTHER
+}
+
+model Location {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  area      String?
+  type      LocationType @default(DEPOT)
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+
+  ratesFrom RouteRate[] @relation("RateFrom")
+  ratesTo   RouteRate[] @relation("RateTo")
+  jobsFrom  Job[]       @relation("JobPickup")
+  jobsTo    Job[]       @relation("JobDropoff")
+}
+
+enum ContainerSize {
+  FT20
+  FT40
+}
+
+// Fixed market price for moving one empty container from A to B.
+// A rate with a customerId overrides the general (customerId = null) rate.
+model RouteRate {
+  id            String        @id @default(cuid())
+  fromId        String
+  toId          String
+  containerSize ContainerSize
+  price         Int
+  customerId    String?
+  effectiveFrom DateTime      @default(now())
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  from     Location  @relation("RateFrom", fields: [fromId], references: [id])
+  to       Location  @relation("RateTo", fields: [toId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id])
+
+  @@index([fromId, toId, containerSize])
+  @@index([customerId])
+}
+
+// ───────────────────────── Fleet ─────────────────────────
+
+enum TruckStatus {
+  AVAILABLE
+  ON_JOB
+  MAINTENANCE
+  INACTIVE
+}
+
+model Truck {
+  id          String      @id @default(cuid())
+  plateNumber String      @unique
+  make        String?
+  model       String?
+  year        Int?
+  fuelType    String      @default("Diesel")
+  status      TruckStatus @default(AVAILABLE)
+  odometerKm  Int         @default(0)
+  notes       String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  documents  TruckDocument[]
+  services   ServiceRecord[]
+  jobs       Job[]
+  expenses   Expense[]
+  stockUsage StockMovement[]
+}
+
+enum TruckDocumentType {
+  INSURANCE
+  ROAD_LICENCE
+  INSPECTION
+  LATRA_LICENCE
+  OTHER
+}
+
+model TruckDocument {
+  id        String            @id @default(cuid())
+  truckId   String
+  type      TruckDocumentType
+  reference String?
+  issuedAt  DateTime?
+  expiresAt DateTime
+  cost      Int?
+  notes     String?
+  createdAt DateTime          @default(now())
+
+  truck Truck @relation(fields: [truckId], references: [id], onDelete: Cascade)
+
+  @@index([truckId])
+  @@index([expiresAt])
+}
+
+// A completed service, or a scheduled one (doneAt = null) with a due date/odometer.
+model ServiceRecord {
+  id            String    @id @default(cuid())
+  truckId       String
+  title         String
+  dueDate       DateTime?
+  dueOdometerKm Int?
+  doneAt        DateTime?
+  odometerKm    Int?
+  cost          Int?
+  vendor        String?
+  notes         String?
+  createdAt     DateTime  @default(now())
+
+  truck Truck @relation(fields: [truckId], references: [id], onDelete: Cascade)
+
+  @@index([truckId])
+  @@index([doneAt, dueDate])
+}
+
+// ───────────────────────── People ─────────────────────────
+
+enum EmployeeRole {
+  DRIVER
+  TURNBOY
+  MECHANIC
+  OFFICE
+  OTHER
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+// Drivers are paid a fixed salary plus a per-trip amount.
+model Employee {
+  id            String         @id @default(cuid())
+  fullName      String
+  role          EmployeeRole   @default(DRIVER)
+  phone         String?
+  licenceNumber String?
+  licenceExpiry DateTime?
+  baseSalary    Int            @default(0)
+  perTripPay    Int            @default(0)
+  status        EmployeeStatus @default(ACTIVE)
+  hiredAt       DateTime?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  jobs       Job[]
+  attendance Attendance[]
+  payroll    PayrollEntry[]
+  expenses   Expense[]
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LEAVE
+  OFF_DAY
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  employeeId String
+  date       DateTime         @db.Date
+  status     AttendanceStatus @default(PRESENT)
+  checkIn    String?
+  checkOut   String?
+  notes      String?
+  createdAt  DateTime         @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([date])
+}
+
+model PayrollEntry {
+  id         String    @id @default(cuid())
+  employeeId String
+  month      String // "YYYY-MM"
+  baseSalary Int
+  tripPay    Int       @default(0)
+  allowances Int       @default(0)
+  deductions Int       @default(0)
+  advances   Int       @default(0)
+  netPay     Int
+  paidAt     DateTime?
+  notes      String?
+  createdAt  DateTime  @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, month])
+}
+
+// ───────────────────────── Jobs (container moves) ─────────────────────────
+
+enum JobStatus {
+  PENDING
+  ASSIGNED
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+model Job {
+  id              String        @id @default(cuid())
+  jobNumber       String        @unique
+  customerId      String
+  pickupId        String
+  dropoffId       String
+  containerSize   ContainerSize
+  containerNumber String?
+  reference       String? // booking / delivery order reference
+  status          JobStatus     @default(PENDING)
+  scheduledAt     DateTime      @default(now())
+  startedAt       DateTime?
+  deliveredAt     DateTime?
+  truckId         String?
+  driverId        String?
+  price           Int // snapshot of the rate when the job was created
+  extraCharges    Int           @default(0)
+  driverTripPay   Int           @default(0)
+  invoiceId       String?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  customer Customer  @relation(fields: [customerId], references: [id])
+  pickup   Location  @relation("JobPickup", fields: [pickupId], references: [id])
+  dropoff  Location  @relation("JobDropoff", fields: [dropoffId], references: [id])
+  truck    Truck?    @relation(fields: [truckId], references: [id])
+  driver   Employee? @relation(fields: [driverId], references: [id])
+  invoice  Invoice?  @relation(fields: [invoiceId], references: [id])
+  expenses Expense[]
+
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([customerId])
+  @@index([truckId])
+  @@index([driverId])
+}
+
+// ───────────────────────── Money ─────────────────────────
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIAL
+  PAID
+  VOID
+}
+
+model Invoice {
+  id         String        @id @default(cuid())
+  number     String        @unique
+  customerId String
+  status     InvoiceStatus @default(DRAFT)
+  issueDate  DateTime      @default(now())
+  dueDate    DateTime
+  total      Int
+  notes      String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  customer Customer  @relation(fields: [customerId], references: [id])
+  jobs     Job[]
+  payments Payment[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([dueDate])
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  MOBILE_MONEY
+  CHEQUE
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  invoiceId String
+  amount    Int
+  method    PaymentMethod @default(BANK_TRANSFER)
+  reference String?
+  paidAt    DateTime      @default(now())
+  notes     String?
+  createdAt DateTime      @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([paidAt])
+}
+
+enum ExpenseCategory {
+  FUEL
+  REPAIRS
+  TYRES
+  TOLLS_PARKING
+  DRIVER_ALLOWANCE
+  OFFICE
+  INSURANCE_LICENCE
+  OTHER
+}
+
+// Salaries are tracked in PayrollEntry; everything else lands here.
+// Fuel is bought at stations, so a FUEL expense carries litres and the station.
+model Expense {
+  id            String          @id @default(cuid())
+  category      ExpenseCategory
+  amount        Int
+  date          DateTime        @default(now())
+  description   String?
+  paymentMethod PaymentMethod   @default(CASH)
+  receiptRef    String?
+  truckId       String?
+  jobId         String?
+  employeeId    String?
+  station       String?
+  litres        Float?
+  odometerKm    Int?
+  createdAt     DateTime        @default(now())
+
+  truck    Truck?    @relation(fields: [truckId], references: [id])
+  job      Job?      @relation(fields: [jobId], references: [id])
+  employee Employee? @relation(fields: [employeeId], references: [id])
+
+  @@index([date])
+  @@index([category])
+  @@index([truckId])
+}
+
+// ───────────────────────── Inventory ─────────────────────────
+
+enum InventoryCategory {
+  TYRE
+  OIL_LUBRICANT
+  SPARE_PART
+  TOOL
+  OTHER
+}
+
+model InventoryItem {
+  id           String            @id @default(cuid())
+  name         String
+  sku          String?           @unique
+  category     InventoryCategory @default(SPARE_PART)
+  unit         String            @default("pcs")
+  quantity     Int               @default(0)
+  reorderLevel Int               @default(0)
+  unitCost     Int               @default(0)
+  location     String?
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  movements StockMovement[]
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+model StockMovement {
+  id        String            @id @default(cuid())
+  itemId    String
+  type      StockMovementType
+  quantity  Int
+  unitCost  Int?
+  truckId   String?
+  reference String?
+  notes     String?
+  date      DateTime          @default(now())
+  createdAt DateTime          @default(now())
+
+  item  InventoryItem @relation(fields: [itemId], references: [id])
+  truck Truck?        @relation(fields: [truckId], references: [id])
+
+  @@index([itemId])
+  @@index([date])
+}
