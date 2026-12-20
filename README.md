@@ -13,7 +13,7 @@ Built by Odessa Lab Technologies.
 ## Getting started
 
 ```bash
-cp .env.example .env          # then check DATABASE_URL
+cp .env.example .env          # replace CHANGE_ME with your own password (in both places)
 docker compose up -d          # PostgreSQL on :5432 (skip if you already have one)
 npm install                   # also runs `prisma generate`
 npm run db:migrate            # creates the tables (first time: name it "init")
