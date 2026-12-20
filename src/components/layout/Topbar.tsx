@@ -3,6 +3,17 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ThemeToggle } from "./ThemeToggle";
+import { logout } from "@/lib/auth/actions";
+import type { ShellUser } from "./AppShell";
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
 
 const noopSubscribe = () => () => {};
 
@@ -23,10 +34,12 @@ export function Topbar({
   onToggleMini,
   onToggleMobile,
   mini,
+  user,
 }: {
   onToggleMini: () => void;
   onToggleMobile: () => void;
   mini: boolean;
+  user: ShellUser;
 }) {
   return (
     <header className="navbar-header flex items-center max-lg:w-full">
@@ -88,13 +101,24 @@ export function Topbar({
 
           <div className="header-item hidden sm:flex items-center gap-2 ps-2">
             <div className="size-8 rounded-full bg-primary-transparent text-primary font-semibold text-xs flex items-center justify-center">
-              CE
+              {initials(user.name)}
             </div>
             <div className="leading-tight">
-              <p className="text-[13px] font-semibold text-title mb-0">Chief Executive Operator</p>
-              <p className="text-[11px] text-default mb-0">Owner</p>
+              <p className="text-[13px] font-semibold text-title mb-0">{user.name}</p>
+              <p className="text-[11px] text-default mb-0">{user.roleLabel}</p>
             </div>
           </div>
+
+          <form action={logout} className="header-item">
+            <button
+              type="submit"
+              className="topbar-link items-center justify-center"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <i className="ph-duotone ph-sign-out" />
+            </button>
+          </form>
         </div>
       </div>
     </header>

@@ -1,0 +1,61 @@
+import type { UserRole } from "@/generated/prisma/client";
+
+/**
+ * Which parts of the app each role can open. "/" (dashboard) is open to everyone.
+ * Entries are path prefixes: "/reports/sales" also covers "/reports/sales/anything".
+ */
+const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
+  DISPATCHER: [
+    "/jobs",
+    "/customers",
+    "/rates",
+    "/trucks",
+    "/attendance",
+    "/reports/daily-operations",
+    "/reports/staff-daily",
+  ],
+  ACCOUNTANT: [
+    "/customers",
+    "/rates",
+    "/invoices",
+    "/payments",
+    "/expenses",
+    "/payroll",
+    "/cashflow",
+    "/reports/sales",
+    "/reports/expenses",
+  ],
+  STORE_KEEPER: ["/inventory", "/maintenance", "/reports/inventory"],
+};
+
+/** Owners can do everything; managers can do everything except manage users. */
+const managerDenied = ["/settings/users"];
+
+const matches = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
+
+export function canAccess(role: UserRole, pathname: string): boolean {
+  if (pathname === "/" || pathname === "/forbidden") return true;
+  // Everyone can open their own account page.
+  if (pathname === "/settings" || matches(pathname, "/settings/account")) return true;
+  if (role === "OWNER") return true;
+  if (role === "MANAGER") return !managerDenied.some((p) => matches(pathname, p));
+  // Pages that only group other pages stay visible if any child is allowed.
+  if (pathname === "/reports") return allowed[role].some((p) => p.startsWith("/reports/"));
+  return allowed[role].some((p) => matches(pathname, p));
+}
+
+export const roleLabels: Record<UserRole, string> = {
+  OWNER: "Owner",
+  MANAGER: "Manager",
+  DISPATCHER: "Dispatcher",
+  ACCOUNTANT: "Accountant",
+  STORE_KEEPER: "Store keeper",
+};
+
+export const roleDescriptions: Record<UserRole, string> = {
+  OWNER: "Everything, including users",
+  MANAGER: "Everything except user management",
+  DISPATCHER: "Jobs, customers, rates, trucks, attendance, operations reports",
+  ACCOUNTANT: "Invoices, payments, expenses, payroll, cash flow, sales and expenses reports",
+  STORE_KEEPER: "Inventory, maintenance, inventory report",
+};

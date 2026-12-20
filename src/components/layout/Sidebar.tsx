@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { navigation, type NavItem } from "@/lib/nav";
+import type { NavItem, NavSection } from "@/lib/nav";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -53,9 +53,11 @@ function SubmenuItem({ item, pathname, onNavigate }: { item: NavItem; pathname: 
 }
 
 export function Sidebar({
+  navigation,
   onToggleMini,
   onClose,
 }: {
+  navigation: NavSection[];
   onToggleMini: () => void;
   onClose: () => void;
 }) {

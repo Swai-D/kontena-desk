@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
   title: { default: "Kontena Desk", template: "%s | Kontena Desk" },
@@ -25,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
-        <AppShell>{children}</AppShell>
+        {children}
       </body>
     </html>
   );
