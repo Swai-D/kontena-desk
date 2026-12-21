@@ -1,11 +1,5 @@
-const tzs = new Intl.NumberFormat("en-TZ", {
-  style: "currency",
-  currency: "TZS",
-  maximumFractionDigits: 0,
-});
-
 export function formatTZS(amount: number): string {
-  return tzs.format(amount);
+  return `TZS ${Math.round(amount).toLocaleString("en-US")}`;
 }
 
 /** Compact form for chart axes and KPI cards: 1.2M, 350K. */

@@ -61,14 +61,14 @@ export const roleDescriptions: Record<UserRole, string> = {
   STORE_KEEPER: "Inventory, maintenance, inventory report",
 };
 
-export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price" | "trucks:edit" | "maintenance:edit" | "staff:edit" | "attendance:edit";
+export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price" | "trucks:edit" | "maintenance:edit" | "staff:edit" | "attendance:edit" | "expenses:edit" | "expenses:delete";
 
 /** Who may change data (as opposed to just viewing a page they can open). */
 const capabilities: Record<UserRole, Capability[]> = {
-  OWNER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit"],
-  MANAGER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit"],
+  OWNER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete"],
+  MANAGER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete"],
   DISPATCHER: ["customers:edit", "locations:edit", "jobs:edit", "attendance:edit"],
-  ACCOUNTANT: ["customers:edit"],
+  ACCOUNTANT: ["customers:edit", "expenses:edit"],
   STORE_KEEPER: ["maintenance:edit"],
 };
 
