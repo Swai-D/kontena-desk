@@ -39,3 +39,10 @@ export async function assignmentProblem(truckId: string, driverId: string): Prom
   if (driver.status !== "ACTIVE") return `${driver.fullName} is not active.`;
   return null;
 }
+
+/** A date typed as yyyy-mm-dd, stored as that calendar day (for date-only columns). */
+export function parseDayOnly(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value ? null : d;
+}
