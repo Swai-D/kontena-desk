@@ -61,13 +61,13 @@ export const roleDescriptions: Record<UserRole, string> = {
   STORE_KEEPER: "Inventory, maintenance, inventory report",
 };
 
-export type Capability = "customers:edit" | "locations:edit" | "rates:edit";
+export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price";
 
 /** Who may change data (as opposed to just viewing a page they can open). */
 const capabilities: Record<UserRole, Capability[]> = {
-  OWNER: ["customers:edit", "locations:edit", "rates:edit"],
-  MANAGER: ["customers:edit", "locations:edit", "rates:edit"],
-  DISPATCHER: ["customers:edit", "locations:edit"],
+  OWNER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price"],
+  MANAGER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price"],
+  DISPATCHER: ["customers:edit", "locations:edit", "jobs:edit"],
   ACCOUNTANT: ["customers:edit"],
   STORE_KEEPER: [],
 };
