@@ -9,6 +9,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/jobs",
     "/customers",
     "/rates",
+    "/locations",
     "/trucks",
     "/attendance",
     "/reports/daily-operations",
@@ -59,3 +60,16 @@ export const roleDescriptions: Record<UserRole, string> = {
   ACCOUNTANT: "Invoices, payments, expenses, payroll, cash flow, sales and expenses reports",
   STORE_KEEPER: "Inventory, maintenance, inventory report",
 };
+
+export type Capability = "customers:edit" | "locations:edit" | "rates:edit";
+
+/** Who may change data (as opposed to just viewing a page they can open). */
+const capabilities: Record<UserRole, Capability[]> = {
+  OWNER: ["customers:edit", "locations:edit", "rates:edit"],
+  MANAGER: ["customers:edit", "locations:edit", "rates:edit"],
+  DISPATCHER: ["customers:edit", "locations:edit"],
+  ACCOUNTANT: ["customers:edit"],
+  STORE_KEEPER: [],
+};
+
+export const can = (role: UserRole, capability: Capability): boolean => capabilities[role].includes(capability);
