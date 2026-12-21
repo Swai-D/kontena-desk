@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import type { UserRole } from "@/generated/prisma/client";
-import { canAccess } from "./permissions";
+import { can, canAccess, type Capability } from "./permissions";
 
 export const SESSION_COOKIE = "kd_session";
 const SESSION_DAYS = 14;
@@ -60,6 +60,13 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireAccess(pathname: string): Promise<CurrentUser> {
   const user = await requireUser();
   if (!canAccess(user.role, pathname)) redirect("/forbidden");
+  return user;
+}
+
+/** For server actions: the caller must be signed in and hold this capability. */
+export async function requireCapability(capability: Capability): Promise<CurrentUser> {
+  const user = await requireUser();
+  if (!can(user.role, capability)) redirect("/forbidden");
   return user;
 }
 

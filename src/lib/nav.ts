@@ -28,6 +28,7 @@ export const navigation: NavSection[] = [
         ],
       },
       { label: "Customers", href: "/customers", icon: "buildings" },
+      { label: "Locations", href: "/locations", icon: "map-pin" },
       { label: "Route Rates", href: "/rates", icon: "path" },
     ],
   },
