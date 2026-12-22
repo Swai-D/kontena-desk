@@ -7,6 +7,7 @@ import { can } from "@/lib/auth/permissions";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { enumLabel } from "@/lib/format";
+import { formatCoordinates, point } from "@/lib/geo";
 import { addLocation, setLocationActive, updateLocation } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
       {canEdit ? (
         <div className="bg-white border border-border-color rounded-md p-4 mb-3">
           <h2 className="text-lg text-title mb-3">Add a location</h2>
-          <form action={addLocation} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <form action={addLocation} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
             <input name="name" required placeholder="Name, e.g. Kurasini Depot" aria-label="Name" className={inputClass} />
             <input name="area" placeholder="Area, e.g. Temeke" aria-label="Area" className={inputClass} />
             <select name="type" defaultValue="DEPOT" aria-label="Type" className={inputClass}>
@@ -45,10 +46,12 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                 </option>
               ))}
             </select>
+            <input name="coordinates" placeholder="-6.8327, 39.2925" aria-label="Coordinates" className={inputClass} />
             <button type="submit" className="btn-sm bg-primary border border-primary text-white cursor-pointer py-2">
               Add location
             </button>
           </form>
+          <p className="truck-hint mt-2">Coordinates put the place on the map: in Google Maps, right-click the spot and click the numbers to copy them.</p>
         </div>
       ) : null}
 
@@ -63,6 +66,7 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                   <th className="text-left py-2 px-2 font-semibold text-gray-900">Name</th>
                   <th className="text-left py-2 px-2 font-semibold text-gray-900">Area</th>
                   <th className="text-left py-2 px-2 font-semibold text-gray-900">Type</th>
+                  <th className="text-left py-2 px-2 font-semibold text-gray-900">Coordinates</th>
                   <th className="text-left py-2 px-2 font-semibold text-gray-900">Jobs</th>
                   <th className="text-left py-2 px-2 font-semibold text-gray-900">Status</th>
                   {canEdit ? <th className="text-left py-2 px-2 font-semibold text-gray-900">Actions</th> : null}
@@ -90,12 +94,16 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                               ))}
                             </select>
                           </td>
+                          <td className="py-2 px-2">
+                            <input form={formId} name="coordinates" defaultValue={formatCoordinates(point(l))} placeholder="Not set" aria-label={`Coordinates of ${l.name}`} className={small} style={{ minWidth: "11rem" }} />
+                          </td>
                         </>
                       ) : (
                         <>
                           <td className="py-2.5 px-2 text-xs font-semibold text-title">{l.name}</td>
                           <td className="py-2.5 px-2 text-xs text-default">{l.area ?? "—"}</td>
                           <td className="py-2.5 px-2 text-xs text-default">{enumLabel(l.type)}</td>
+                          <td className="py-2.5 px-2 text-xs text-default">{formatCoordinates(point(l)) || "—"}</td>
                         </>
                       )}
                       <td className="py-2.5 px-2 text-xs text-default">{l._count.jobsFrom + l._count.jobsTo}</td>

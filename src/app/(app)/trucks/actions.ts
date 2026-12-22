@@ -20,6 +20,7 @@ const intField = (label: string, max: number) =>
 
 const truckSchema = z.object({
   plateNumber: z.string().trim().min(3, "Enter the plate number.").max(20).transform((v) => v.toUpperCase().replace(/\s+/g, " ")),
+  trackerId: optionalText,
   make: optionalText,
   model: optionalText,
   year: intField("Year", 2100).refine((v) => v === null || v >= 1980, "Year must be 1980 or later."),
@@ -37,7 +38,10 @@ export async function saveTruck(_prev: TruckFormState, formData: FormData): Prom
   const id = values.id || null;
   const clash = await db.truck.findFirst({ where: { plateNumber: { equals: d.plateNumber, mode: "insensitive" }, ...(id ? { id: { not: id } } : {}) } });
   if (clash) return { error: "A truck with that plate number already exists.", values };
-  const data = { plateNumber: d.plateNumber, make: d.make, model: d.model, year: d.year, fuelType: d.fuelType, odometerKm: d.odometerKm ?? 0, notes: d.notes };
+  if (d.trackerId && (await db.truck.findFirst({ where: { trackerId: d.trackerId, ...(id ? { id: { not: id } } : {}) } }))) {
+    return { error: "Another truck already uses that tracker ID.", values };
+  }
+  const data = { trackerId: d.trackerId || null, plateNumber: d.plateNumber, make: d.make, model: d.model, year: d.year, fuelType: d.fuelType, odometerKm: d.odometerKm ?? 0, notes: d.notes };
   if (id) {
     if (!(await db.truck.findUnique({ where: { id } }))) return { error: "Truck not found.", values };
     await db.truck.update({ where: { id }, data });

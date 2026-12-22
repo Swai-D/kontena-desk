@@ -36,6 +36,7 @@ export const navigation: NavSection[] = [
     title: "Fleet & People",
     items: [
       { label: "Trucks", href: "/trucks", icon: "truck" },
+      { label: "Live Tracking", href: "/tracking", icon: "map-trifold" },
       { label: "Drivers & Staff", href: "/staff", icon: "users-three" },
       { label: "Attendance", href: "/attendance", icon: "calendar-check" },
       { label: "Maintenance", href: "/maintenance", icon: "wrench" },

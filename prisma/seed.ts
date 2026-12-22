@@ -50,17 +50,17 @@ async function main() {
   await db.location.deleteMany();
 
   // ── Locations ──
-  const locationNames: [string, string, "PORT" | "DEPOT" | "ICD" | "CFS" | "YARD"][] = [
-    ["Dar es Salaam Port", "Kurasini", "PORT"],
-    ["Kurasini Depot", "Kurasini", "DEPOT"],
-    ["Ubungo ICD", "Ubungo", "ICD"],
-    ["Vingunguti Yard", "Ilala", "YARD"],
-    ["Mbezi CFS", "Kinondoni", "CFS"],
-    ["Gongo la Mboto Depot", "Ilala", "DEPOT"],
-    ["Kigamboni Yard", "Kigamboni", "YARD"],
+  const locationNames: [string, string, "PORT" | "DEPOT" | "ICD" | "CFS" | "YARD", number, number][] = [
+    ["Dar es Salaam Port", "Kurasini", "PORT", -6.8327, 39.2925],
+    ["Kurasini Depot", "Kurasini", "DEPOT", -6.8553, 39.2840],
+    ["Ubungo ICD", "Ubungo", "ICD", -6.7906, 39.2101],
+    ["Vingunguti Yard", "Ilala", "YARD", -6.8380, 39.2360],
+    ["Mbezi CFS", "Kinondoni", "CFS", -6.7372, 39.2201],
+    ["Gongo la Mboto Depot", "Ilala", "DEPOT", -6.8781, 39.1612],
+    ["Kigamboni Yard", "Kigamboni", "YARD", -6.8370, 39.3100],
   ];
   const locations = await Promise.all(
-    locationNames.map(([name, area, type]) => db.location.create({ data: { name, area, type } })),
+    locationNames.map(([name, area, type, latitude, longitude]) => db.location.create({ data: { name, area, type, latitude, longitude } })),
   );
   const loc = (name: string) => locations.find((l) => l.name === name)!;
 

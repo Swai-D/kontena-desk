@@ -62,6 +62,23 @@ The seed data is invented (customers, plates, prices). Replace the route rates w
 - **Fuel** is bought at stations, so it is an `Expense` with `category = FUEL`, `litres` and `station`. There is no fuel stock.
 - **Revenue** on the dashboard counts a job when it is `DELIVERED`. Cash flow is derived from payments in and expenses/payroll out.
 
+## Live tracking and maps
+
+`/tracking` shows trucks on a map and refreshes positions every 15 seconds. Add the GPS provider's device ID to a truck under **Edit truck details**; when it is blank, the app matches positions by plate number. Locations need latitude and longitude entered as `-6.8327, 39.2925` before trip routes can be drawn.
+
+| Variable | Meaning |
+| --- | --- |
+| `TRACKING_PROVIDER` | `http`, `demo` or `off`. If empty, development uses clearly labelled invented positions and production has no positions |
+| `TRACKING_API_URL`, `TRACKING_API_KEY` | GPS provider endpoint and bearer key (`http` only); the response format and adapter are in `src/lib/tracking/http-provider.ts` |
+| `TRACKING_SPEED_LIMIT_KMH` | Over-speed warning threshold; defaults to 80 |
+| `TRACKING_TILE_URL` | Optional map tile URL. Defaults to OpenStreetMap's public server; review its [usage policy](https://operations.osmfoundation.org/policies/tiles/) before production use |
+
+### Google Maps
+
+Google Maps is optional. In Google Cloud, enable billing, **Maps JavaScript API**, and **Routes API**; create a JavaScript map ID; then set `GOOGLE_MAPS_API_KEY` and `GOOGLE_MAPS_MAP_ID`. Restrict the key to your site's HTTP referrers and those APIs, and set a budget alert. The browser must receive the key. Without it, the app uses OpenStreetMap and shows a straight line instead of a road route. Routes are for ordinary driving and do not account for truck restrictions.
+
+The GPS adapter currently expects a bearer-authenticated HTTP endpoint returning an array (or `{ "data": [...] }`) with `deviceId`, optional `plate`, `lat`, `lng`, `speed`, `heading`, and `timestamp`. Adapt the server-only `src/lib/tracking/http-provider.ts` to the GPS vendor's actual API. Until that is configured, production tracking is off; do not use demo positions as real vehicle locations.
+
 ## Scripts
 
 | Command | What it does |
