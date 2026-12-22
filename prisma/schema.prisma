@@ -282,6 +282,7 @@ model PayrollEntry {
   createdAt  DateTime  @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id])
+  expense  Expense?
 
   @@unique([employeeId, month])
 }
@@ -395,30 +396,33 @@ enum ExpenseCategory {
   DRIVER_ALLOWANCE
   OFFICE
   INSURANCE_LICENCE
+  SALARIES
   OTHER
 }
 
 // Salaries are tracked in PayrollEntry; everything else lands here.
 // Fuel is bought at stations, so a FUEL expense carries litres and the station.
 model Expense {
-  id            String          @id @default(cuid())
-  category      ExpenseCategory
-  amount        Int
-  date          DateTime        @default(now())
-  description   String?
-  paymentMethod PaymentMethod   @default(CASH)
-  receiptRef    String?
-  truckId       String?
-  jobId         String?
-  employeeId    String?
-  station       String?
-  litres        Float?
-  odometerKm    Int?
-  createdAt     DateTime        @default(now())
+  id             String          @id @default(cuid())
+  category       ExpenseCategory
+  amount         Int
+  date           DateTime        @default(now())
+  description    String?
+  paymentMethod  PaymentMethod   @default(CASH)
+  receiptRef     String?
+  truckId        String?
+  jobId          String?
+  employeeId     String?
+  payrollEntryId String?         @unique
+  station        String?
+  litres         Float?
+  odometerKm     Int?
+  createdAt      DateTime        @default(now())
 
-  truck    Truck?    @relation(fields: [truckId], references: [id])
-  job      Job?      @relation(fields: [jobId], references: [id])
-  employee Employee? @relation(fields: [employeeId], references: [id])
+  truck        Truck?        @relation(fields: [truckId], references: [id])
+  job          Job?          @relation(fields: [jobId], references: [id])
+  employee     Employee?     @relation(fields: [employeeId], references: [id])
+  payrollEntry PayrollEntry? @relation(fields: [payrollEntryId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([category])
