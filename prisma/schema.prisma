@@ -100,6 +100,8 @@ model Location {
   id        String       @id @default(cuid())
   name      String       @unique
   area      String?
+  latitude  Float?
+  longitude Float?
   type      LocationType @default(DEPOT)
   isActive  Boolean      @default(true)
   createdAt DateTime     @default(now())
@@ -149,6 +151,7 @@ enum TruckStatus {
 model Truck {
   id          String      @id @default(cuid())
   plateNumber String      @unique
+  trackerId   String?     @unique // the GPS provider's device ID
   make        String?
   model       String?
   year        Int?

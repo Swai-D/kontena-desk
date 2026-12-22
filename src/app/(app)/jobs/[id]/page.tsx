@@ -1,4 +1,5 @@
 import { JobSteps } from "@/components/jobs/JobSteps";
+import { JobMap } from "@/components/maps/JobMap";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,9 +7,11 @@ import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge, jobStatusTone } from "@/components/ui/StatusBadge";
-import { can } from "@/lib/auth/permissions";
+import { can, canAccess } from "@/lib/auth/permissions";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { point } from "@/lib/geo";
+import { mapsConfig } from "@/lib/maps-config";
 import { whatsappLink } from "@/lib/whatsapp";
 import { containerSizeLabel, enumLabel, formatDate, formatTime, formatTZS } from "@/lib/format";
 import { assignJob, cancelJob, deliverJob, startJob, updateJobDetails } from "../actions";
@@ -36,6 +39,8 @@ export default async function JobPage({
   });
   if (!job) notFound();
 
+  const from = point(job.pickup);
+  const to = point(job.dropoff);
   const canEdit = can(user.role, "jobs:edit");
   const canPrice = can(user.role, "jobs:price");
   const open = job.status === "PENDING" || job.status === "ASSIGNED" || job.status === "IN_TRANSIT";
@@ -94,6 +99,20 @@ export default async function JobPage({
       />
       <FlashMessage ok={ok} error={error} />
       <JobSteps status={job.status} />
+
+      <div className="bg-white border border-border-color rounded-md p-4 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="text-lg text-title mb-0">Trip route</h2>
+          {job.truckId && open && canAccess(user.role, "/tracking") ? (
+            <Link href={`/tracking?truck=${job.truckId}`} className={btn}><i className="ph ph-map-pin" /> Track truck live</Link>
+          ) : null}
+        </div>
+        {from && to ? (
+          <JobMap config={mapsConfig()} trip={{ key: job.id, pickup: { name: job.pickup.name, at: from }, dropoff: { name: job.dropoff.name, at: to } }} />
+        ) : (
+          <p className="text-xs text-default mb-0">Add coordinates to the pickup and drop-off in <Link href="/locations" className="text-primary">Locations</Link> to see the route.</p>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white border border-border-color rounded-md p-4">

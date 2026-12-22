@@ -11,6 +11,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/rates",
     "/locations",
     "/trucks",
+    "/tracking",
     "/attendance",
     "/reports/daily-operations",
     "/reports/staff-daily",
@@ -60,7 +61,7 @@ export const roleLabels: Record<UserRole, string> = {
 export const roleDescriptions: Record<UserRole, string> = {
   OWNER: "Everything, including users",
   MANAGER: "Everything except user management",
-  DISPATCHER: "Jobs, customers, rates, trucks, attendance, operations reports",
+  DISPATCHER: "Jobs, customers, rates, trucks, live tracking, attendance, operations reports",
   ACCOUNTANT: "Invoices, payments, expenses, payroll, cash flow, sales and expenses reports",
   STORE_KEEPER: "Inventory, maintenance, inventory report",
   DRIVER: "Only their own trips: start and deliver (linked to a driver record)",

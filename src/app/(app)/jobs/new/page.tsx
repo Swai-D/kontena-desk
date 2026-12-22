@@ -8,8 +8,9 @@ import { todayInputValue } from "@/lib/jobs";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "New job" };
 
-export default async function NewJobPage() {
+export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ truckId?: string }> }) {
   const user = await requireCapability("jobs:edit");
+  const { truckId } = await searchParams;
   const [customers, locations, trucks, drivers, rates] = await Promise.all([
     db.customer.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.location.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
@@ -26,6 +27,7 @@ export default async function NewJobPage() {
         trucks={trucks.map((t) => ({ id: t.id, name: t.plateNumber }))}
         drivers={drivers.map((d) => ({ id: d.id, name: d.fullName }))}
         rates={rates.map((r) => ({ fromId: r.fromId, toId: r.toId, size: r.containerSize, customerId: r.customerId, price: r.price }))}
+        defaultTruckId={trucks.some((t) => t.id === truckId) ? truckId : undefined}
         today={todayInputValue()}
         canOverridePrice={can(user.role, "jobs:price")}
       />

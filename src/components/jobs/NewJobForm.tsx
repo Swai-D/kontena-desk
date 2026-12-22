@@ -19,6 +19,7 @@ export function NewJobForm({
   rates,
   today,
   canOverridePrice,
+  defaultTruckId,
 }: {
   customers: Option[];
   locations: Option[];
@@ -27,6 +28,7 @@ export function NewJobForm({
   rates: RateOption[];
   today: string;
   canOverridePrice: boolean;
+  defaultTruckId?: string;
 }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(createJob, {});
   const v = (k: string, fallback = "") => state.values?.[k] ?? fallback;
@@ -115,7 +117,7 @@ export function NewJobForm({
         </div>
         <div>
           <label htmlFor="truckId" className={label}>Truck (optional)</label>
-          <select id="truckId" name="truckId" defaultValue={v("truckId")} className={inputClass}>
+          <select id="truckId" name="truckId" defaultValue={v("truckId", defaultTruckId)} className={inputClass}>
             <option value="">Assign later</option>
             {trucks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
