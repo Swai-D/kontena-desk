@@ -45,3 +45,13 @@ button[type="submit"]:disabled::after {
 @media (prefers-reduced-motion: reduce) {
   .skeleton, button[type="submit"]:disabled::after { animation: none; }
 }
+
+/* Sidebar: the menu scrolls under a fixed logo (the template relied on SimpleBar's JS for this). */
+.sidebar .sidebar-inner {
+  position: absolute;
+  inset: var(--topbar-height) 0 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sidebar .sidebar-inner .sidebar-menu { margin-top: 0; }
