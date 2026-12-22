@@ -4,6 +4,7 @@ import { containerSizeLabel, daysUntil, enumLabel, formatDate, formatTZS } from 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBadge, jobStatusTone } from "@/components/ui/StatusBadge";
+import { DonutChart } from "./DonutChart";
 import { RevenueChart } from "./RevenueChart";
 
 const alertIcon = {
@@ -13,15 +14,19 @@ const alertIcon = {
   stock: "package",
 } as const;
 
-export function DashboardView({ data }: { data: DashboardData }) {
+export function DashboardView({ data, greeting }: { data: DashboardData; greeting: string }) {
   const profit = data.month.revenue - data.month.expenses - data.month.payroll;
   const utilisation = data.fleet.total ? Math.round((data.fleet.onJob / data.fleet.total) * 100) : 0;
 
   return (
     <>
       <PageHeader
-        title="Dashboard"
-        subtitle="Today's operations at a glance"
+        title={greeting}
+        subtitle={
+          data.alerts.length
+            ? `${data.alerts.length} ${data.alerts.length === 1 ? "item needs" : "items need"} your attention today.`
+            : "Nothing urgent today."
+        }
         actions={
           <Link
             href="/reports/daily-operations"
@@ -175,6 +180,17 @@ export function DashboardView({ data }: { data: DashboardData }) {
               Trucks <i className="icon-chevron-right" />
             </Link>
           </div>
+          <div className="mb-4">
+            <DonutChart
+              totalLabel="Trucks"
+              slices={[
+                { label: "On a job", value: data.fleet.onJob, tone: "primary" },
+                { label: "Available", value: data.fleet.available, tone: "success" },
+                { label: "In workshop", value: data.fleet.maintenance, tone: "danger" },
+                { label: "Other", value: Math.max(0, data.fleet.total - data.fleet.onJob - data.fleet.available - data.fleet.maintenance), tone: "warning" },
+              ]}
+            />
+          </div>
           {data.fleetBoard.length === 0 ? (
             <p className="text-xs text-default mb-0">No trucks yet. Add one under Trucks.</p>
           ) : (
@@ -227,24 +243,15 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 Attendance
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div>
-                <h3 className="text-xl font-bold text-success mb-0">{data.attendance.present}</h3>
-                <p className="text-[11px] text-default mb-0">Present</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-danger mb-0">{data.attendance.absent}</h3>
-                <p className="text-[11px] text-default mb-0">Absent</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-gray-900 mb-0">{data.attendance.leave}</h3>
-                <p className="text-[11px] text-default mb-0">Leave / off</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-warning mb-0">{data.attendance.notMarked}</h3>
-                <p className="text-[11px] text-default mb-0">Not marked</p>
-              </div>
-            </div>
+            <DonutChart
+              totalLabel="Drivers"
+              slices={[
+                { label: "Present", value: data.attendance.present, tone: "success" },
+                { label: "Absent", value: data.attendance.absent, tone: "danger" },
+                { label: "Leave / off", value: data.attendance.leave, tone: "info" },
+                { label: "Not marked", value: data.attendance.notMarked, tone: "warning" },
+              ]}
+            />
           </div>
 
           <div className="bg-white border border-border-color rounded-md p-4" data-testid="top-customers">
