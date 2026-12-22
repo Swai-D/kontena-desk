@@ -73,3 +73,28 @@ export async function cashflowData(r: Range) {
 }
 
 export { darDay };
+
+/** Stock on hand now, plus what came in and went out in the period. */
+export async function inventoryData(r: Range) {
+  const [items, moves] = await Promise.all([
+    db.inventoryItem.findMany({ where: { isActive: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
+    db.stockMovement.findMany({ where: { date: { gte: r.start, lt: r.end } }, include: { truck: true } }),
+  ]);
+  const per = new Map<string, { received: number; issued: number; adjusted: number }>();
+  for (const m of moves) {
+    const p = per.get(m.itemId) ?? { received: 0, issued: 0, adjusted: 0 };
+    if (m.type === "IN") p.received += m.quantity;
+    else if (m.type === "OUT") p.issued += -m.quantity;
+    else p.adjusted += m.quantity;
+    per.set(m.itemId, p);
+  }
+  const rows = items.map((i) => ({ ...i, ...(per.get(i.id) ?? { received: 0, issued: 0, adjusted: 0 }), value: i.quantity * i.unitCost, low: i.reorderLevel > 0 && i.quantity <= i.reorderLevel }));
+  const unitCostOf = new Map(items.map((i) => [i.id, i.unitCost]));
+  const byTruck = new Map<string, number>();
+  for (const m of moves) if (m.type === "OUT") byTruck.set(m.truck?.plateNumber ?? "Not for a truck", (byTruck.get(m.truck?.plateNumber ?? "Not for a truck") ?? 0) + -m.quantity * (m.unitCost ?? unitCostOf.get(m.itemId) ?? 0));
+  const purchased = moves.filter((m) => m.type === "IN").reduce((n, m) => n + m.quantity * (m.unitCost ?? 0), 0);
+  return {
+    rows, value: rows.reduce((n, i) => n + i.value, 0), low: rows.filter((i) => i.low), purchased,
+    usageByTruck: [...byTruck.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
+  };
+}

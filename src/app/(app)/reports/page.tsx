@@ -11,7 +11,7 @@ const reports = [
   { href: "/reports/sales", title: "Sales", text: "Revenue by customer, route and truck, invoiced versus collected." },
   { href: "/reports/expenses", title: "Expenses", text: "Spending by category, truck and payment method, with fuel figures." },
   { href: "/cashflow", title: "Cash flow", text: "Money received and paid out, month by month." },
-  { href: "/reports/inventory", title: "Inventory", text: "Stock on hand and usage. Coming with the stock module.", soon: true },
+  { href: "/reports/inventory", title: "Inventory", text: "Stock on hand, value, what came in and went out." },
 ];
 
 export default async function ReportsIndex() {
@@ -20,11 +20,11 @@ export default async function ReportsIndex() {
     <>
       <PageHeader title="Reports" subtitle="Pick a report. Sales, expenses and cash flow can be downloaded as CSV." />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {reports.filter((r) => r.soon || canAccess(user.role, r.href)).map((r) => (
+        {reports.filter((r) => canAccess(user.role, r.href)).map((r) => (
           <div key={r.href} className="bg-white border border-border-color rounded-md p-4">
             <h2 className="text-lg text-title mb-1">{r.title}</h2>
             <p className="text-xs text-default">{r.text}</p>
-            {r.soon ? <span className="text-xs text-default">Coming soon</span> : <Link href={r.href} className="btn-sm bg-primary border border-primary text-white inline-flex">Open</Link>}
+            {<Link href={r.href} className="btn-sm bg-primary border border-primary text-white inline-flex">Open</Link>}
           </div>
         ))}
       </div>
