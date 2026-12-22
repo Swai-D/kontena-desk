@@ -1,5 +1,6 @@
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { requireUser } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/queries/dashboard";
 
 // Always read live numbers from the database.
@@ -26,5 +27,8 @@ export default async function DashboardPage() {
       </>
     );
   }
-  return <DashboardView data={data} />;
+  const user = await requireUser();
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Dar_es_Salaam" }).format(new Date()));
+  const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  return <DashboardView data={data} greeting={`Good ${part}, ${user.name.split(" ")[0]} 👋`} />;
 }

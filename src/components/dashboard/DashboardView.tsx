@@ -4,6 +4,7 @@ import { containerSizeLabel, daysUntil, enumLabel, formatDate, formatTZS } from 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBadge, jobStatusTone } from "@/components/ui/StatusBadge";
+import { DonutChart } from "./DonutChart";
 import { RevenueChart } from "./RevenueChart";
 
 const alertIcon = {
@@ -13,15 +14,19 @@ const alertIcon = {
   stock: "package",
 } as const;
 
-export function DashboardView({ data }: { data: DashboardData }) {
+export function DashboardView({ data, greeting }: { data: DashboardData; greeting: string }) {
   const profit = data.month.revenue - data.month.expenses - data.month.payroll;
   const utilisation = data.fleet.total ? Math.round((data.fleet.onJob / data.fleet.total) * 100) : 0;
 
   return (
     <>
       <PageHeader
-        title="Dashboard"
-        subtitle="Today's operations at a glance"
+        title={greeting}
+        subtitle={
+          data.alerts.length
+            ? `${data.alerts.length} ${data.alerts.length === 1 ? "item needs" : "items need"} your attention today.`
+            : "Nothing urgent today."
+        }
         actions={
           <Link
             href="/reports/daily-operations"
@@ -32,7 +37,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
         <StatCard
           label="Jobs today"
           value={String(data.today.total)}
@@ -175,6 +180,17 @@ export function DashboardView({ data }: { data: DashboardData }) {
               Trucks <i className="icon-chevron-right" />
             </Link>
           </div>
+          <div className="mb-4">
+            <DonutChart
+              totalLabel="Trucks"
+              slices={[
+                { label: "On a job", value: data.fleet.onJob, tone: "primary" },
+                { label: "Available", value: data.fleet.available, tone: "success" },
+                { label: "In workshop", value: data.fleet.maintenance, tone: "danger" },
+                { label: "Other", value: Math.max(0, data.fleet.total - data.fleet.onJob - data.fleet.available - data.fleet.maintenance), tone: "warning" },
+              ]}
+            />
+          </div>
           {data.fleetBoard.length === 0 ? (
             <p className="text-xs text-default mb-0">No trucks yet. Add one under Trucks.</p>
           ) : (
@@ -199,13 +215,11 @@ export function DashboardView({ data }: { data: DashboardData }) {
                   </div>
                   <StatusBadge
                     tone={
-                      t.job?.status === "IN_TRANSIT"
-                        ? "info"
+                      t.job
+                        ? jobStatusTone[t.job.status]
                         : t.status === "MAINTENANCE"
                           ? "danger"
-                          : t.job
-                            ? "warning"
-                            : "success"
+                          : "success"
                     }
                   >
                     {t.job?.status === "IN_TRANSIT" ? "On the road" : t.job ? "Assigned" : enumLabel(t.status)}
@@ -227,24 +241,15 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 Attendance
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div>
-                <h3 className="text-xl font-bold text-success mb-0">{data.attendance.present}</h3>
-                <p className="text-[11px] text-default mb-0">Present</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-danger mb-0">{data.attendance.absent}</h3>
-                <p className="text-[11px] text-default mb-0">Absent</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-gray-900 mb-0">{data.attendance.leave}</h3>
-                <p className="text-[11px] text-default mb-0">Leave / off</p>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-warning mb-0">{data.attendance.notMarked}</h3>
-                <p className="text-[11px] text-default mb-0">Not marked</p>
-              </div>
-            </div>
+            <DonutChart
+              totalLabel="Drivers"
+              slices={[
+                { label: "Present", value: data.attendance.present, tone: "success" },
+                { label: "Absent", value: data.attendance.absent, tone: "danger" },
+                { label: "Leave / off", value: data.attendance.leave, tone: "info" },
+                { label: "Not marked", value: data.attendance.notMarked, tone: "warning" },
+              ]}
+            />
           </div>
 
           <div className="bg-white border border-border-color rounded-md p-4" data-testid="top-customers">
@@ -281,7 +286,26 @@ export function DashboardView({ data }: { data: DashboardData }) {
           {data.recentJobs.length === 0 ? (
             <p className="text-xs text-default mb-0">No jobs yet. Create the first one with “New Job”.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="md:hidden mb-0">
+              {data.recentJobs.map((j) => (
+                <li key={j.id} className="py-3 border-b border-border-color last:border-0">
+                  <Link href={`/jobs/${j.id}`} className="block">
+                    <span className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-primary">{j.jobNumber}</span>
+                      <StatusBadge tone={jobStatusTone[j.status]}>{enumLabel(j.status)}</StatusBadge>
+                    </span>
+                    <span className="block text-xs font-semibold text-title">{j.customer}</span>
+                    <span className="block text-[11px] text-default">{j.pickup} → {j.dropoff}</span>
+                    <span className="flex justify-between gap-2 text-[11px] text-default mt-1">
+                      <span>{containerSizeLabel(j.containerSize)} · {formatDate(j.scheduledAt)}</span>
+                      <span className="font-semibold text-gray-900">{formatTZS(j.price)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-xs text-default border-b border-border-color">
@@ -323,6 +347,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
     </>

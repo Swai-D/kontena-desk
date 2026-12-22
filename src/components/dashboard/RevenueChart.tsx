@@ -25,7 +25,7 @@ export function RevenueChart({ labels, revenue, expenses }: Props) {
       if (cancelled || !ref.current) return;
       chart?.destroy();
       chart = new Apex(ref.current, {
-        chart: { type: "bar", height: 340, toolbar: { show: false }, fontFamily: "inherit", background: "transparent" },
+        chart: { type: "bar", height: 400, toolbar: { show: false }, fontFamily: "inherit", background: "transparent" },
         series: [
           { name: "Revenue", data: revenue },
           { name: "Expenses", data: expenses },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import "./app.css";
 
 export const metadata: Metadata = {
   title: { default: "Kontena Desk", template: "%s | Kontena Desk" },

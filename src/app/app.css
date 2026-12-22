@@ -1,0 +1,7 @@
+/* Utilities the template's compiled CSS does not include. */
+@media (min-width: 40rem) {
+  .sm\:p-4 { padding: 1rem; }
+}
+@media (min-width: 48rem) {
+  .md\:hidden { display: none; }
+}
