@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { saveTruck, type TruckFormState } from "@/app/(app)/trucks/actions";
 import { TextField } from "@/components/ui/FormFields";
 
-export type TruckDefaults = { id?: string; plateNumber?: string; make?: string | null; model?: string | null; year?: number | null; fuelType?: string; odometerKm?: number; notes?: string | null };
+export type TruckDefaults = { id?: string; plateNumber?: string; trackerId?: string | null; make?: string | null; model?: string | null; year?: number | null; fuelType?: string; odometerKm?: number; notes?: string | null };
 
 export function TruckForm({ defaults = {} }: { defaults?: TruckDefaults }) {
   const [state, action, pending] = useActionState<TruckFormState, FormData>(saveTruck, {});
@@ -23,6 +23,7 @@ export function TruckForm({ defaults = {} }: { defaults?: TruckDefaults }) {
         <TextField label="Year" name="year" inputMode="numeric" defaultValue={v("year")} />
         <TextField label="Fuel type" name="fuelType" required defaultValue={v("fuelType") ?? "Diesel"} />
         <TextField label="Odometer (km)" name="odometerKm" inputMode="numeric" defaultValue={v("odometerKm")} />
+        <TextField label="GPS tracker ID" name="trackerId" defaultValue={v("trackerId")} hint="From the GPS provider. Leave empty to match by plate number." />
         <div className="md:col-span-3">
           <TextField label="Notes" name="notes" defaultValue={v("notes")} />
         </div>

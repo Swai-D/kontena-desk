@@ -114,3 +114,51 @@ a.truck-row:hover { border-color: var(--color-primary); }
   .truck-hero { grid-template-columns: 15rem minmax(0, 1fr) 22rem; }
   .truck-kpis { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Live tracking. */
+.track-note { font-size: .75rem; padding: .5rem .75rem; border-radius: 8px; margin-bottom: .75rem; background: var(--color-light); color: var(--color-title); }
+.track-note.is-warning { background: var(--color-warning-transparent); }
+.track-note.is-danger { background: var(--color-danger-transparent); color: var(--color-danger); }
+.track-layout { display: grid; gap: .75rem; }
+.track-panel { min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-white); border: 1px solid var(--color-border-color); border-radius: 8px; }
+.track-head { padding: .75rem; border-bottom: 1px solid var(--color-border-color); }
+.track-search { width: 100%; margin-top: .5rem; padding: .4rem .6rem; font-size: .75rem; border: 1px solid var(--color-border-color); border-radius: 6px; background: transparent; }
+.track-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; max-height: 14rem; }
+.page-wrapper .track-list li { list-style: none; margin: 0; }
+.track-item { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: start; padding: .6rem .75rem; cursor: pointer; background: transparent; border: 0; border-inline-start: 3px solid transparent; border-bottom: 1px solid var(--color-border-color); }
+.track-item:hover { background: var(--color-light); }
+.track-item[aria-pressed="true"] { background: var(--color-primary-transparent); border-inline-start-color: var(--color-primary); }
+.track-moving { color: var(--color-success); }
+.track-speeding { color: var(--color-danger); }
+.track-stopped { color: var(--color-warning); }
+.track-offline { color: var(--color-default); }
+.track-body { padding: .75rem; overflow-y: auto; flex: 1; }
+.track-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem; border-top: 1px solid var(--color-border-color); }
+.page-wrapper .track-trips li { display: block; list-style: none; margin: 0; }
+.track-trips li.is-current::before { background: var(--color-primary); }
+.track-trips li.is-done::before { border-color: var(--color-default); }
+.track-mapwrap { height: 24rem; }
+.track-jobmap { display: flex; flex-direction: column; height: 20rem; border-radius: 8px; overflow: hidden; }
+.track-end { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--color-title); color: var(--color-white); font-size: 12px; font-weight: 700; border: 2px solid var(--color-white); }
+.track-trip { display: block; width: 100%; text-align: start; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.track-trip[aria-pressed="true"] > span:first-child { color: var(--color-primary); }
+/* Keep Leaflet's z-indexes below the sidebar and menus. */
+.track-map { flex: 1; min-height: 0; isolation: isolate; background: var(--color-light); }
+.track-trail { stroke: var(--color-primary); fill: none; }
+.track-pin { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: 17px; border: 3px solid #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .3); background: var(--color-success); }
+.track-pin.is-stopped { background: var(--color-warning); }
+.track-pin.is-offline { background: #6b7280; }
+.track-pin.is-speeding { background: var(--color-danger); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-danger) 30%, transparent); }
+.track-pin.is-selected { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+[data-theme="dark"] .track-map .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+@media (min-width: 48rem) {
+  .track-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+  .track-fleet, .track-mapwrap { height: 32rem; }
+  .track-list { max-height: none; min-height: 0; }
+  .track-detail { grid-column: 1 / -1; }
+}
+@media (min-width: 80rem) {
+  .track-layout { grid-template-columns: 16rem minmax(0, 1fr) 18rem; grid-template-rows: minmax(0, 1fr); height: calc(100vh - 11rem); min-height: 34rem; }
+  .track-fleet, .track-mapwrap { height: auto; }
+  .track-detail { grid-column: auto; min-height: 0; }
+}

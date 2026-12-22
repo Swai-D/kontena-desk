@@ -7,7 +7,7 @@ import { TruckArt } from "@/components/fleet/truck/TruckArt";
 import { TruckForm } from "@/components/fleet/TruckForm";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { StatusBadge, jobStatusTone, type Tone } from "@/components/ui/StatusBadge";
-import { can } from "@/lib/auth/permissions";
+import { can, canAccess } from "@/lib/auth/permissions";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { addDays, enumLabel, formatDate, formatTZS, startOfDay } from "@/lib/format";
@@ -116,6 +116,9 @@ export default async function TruckPage({ params, searchParams }: { params: Prom
         <div className="flex flex-wrap items-center gap-2">
           {driver?.phone ? (
             <a href={`tel:${driver.phone.replace(/\s/g, "")}`} className={btn}><i className="ph ph-phone" /> Contact driver</a>
+          ) : null}
+          {canAccess(user.role, "/tracking") ? (
+            <Link href={`/tracking?truck=${truck.id}`} className={btn}><i className="ph ph-map-pin" /> Live location</Link>
           ) : null}
           {canJob ? <Link href={`/jobs/new?truckId=${truck.id}`} className={btnPrimary}><i className="ph ph-clipboard-text" /> Assign job</Link> : null}
         </div>
@@ -281,7 +284,7 @@ export default async function TruckPage({ params, searchParams }: { params: Prom
           <details className="mt-4">
             <summary className="text-sm font-semibold text-primary cursor-pointer">Edit truck details</summary>
             <div className="mt-3">
-              <TruckForm defaults={{ id: truck.id, plateNumber: truck.plateNumber, make: truck.make, model: truck.model, year: truck.year, fuelType: truck.fuelType, odometerKm: truck.odometerKm, notes: truck.notes }} />
+              <TruckForm defaults={{ id: truck.id, plateNumber: truck.plateNumber, trackerId: truck.trackerId, make: truck.make, model: truck.model, year: truck.year, fuelType: truck.fuelType, odometerKm: truck.odometerKm, notes: truck.notes }} />
             </div>
           </details>
         </section>
