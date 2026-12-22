@@ -11,7 +11,7 @@ import { changeRole, createUser, resetPassword, setActive } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Users" };
 
-const roleOrder = ["OWNER", "MANAGER", "DISPATCHER", "ACCOUNTANT", "STORE_KEEPER"] as const;
+const roleOrder = ["OWNER", "MANAGER", "DISPATCHER", "ACCOUNTANT", "STORE_KEEPER", "DRIVER"] as const;
 const input = "px-3 py-2 text-sm border border-border-color rounded-md bg-white focus:outline-none focus:ring-0";
 const smallBtn =
   "btn-sm bg-white border border-border-color text-gray-900 inline-flex items-center gap-1 cursor-pointer hover:bg-primary hover:border-primary hover:text-white";
@@ -19,7 +19,10 @@ const smallBtn =
 export default async function UsersPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const me = await requireAccess("/settings/users");
   const { ok, error } = await searchParams;
-  const users = await db.user.findMany({ orderBy: [{ isActive: "desc" }, { createdAt: "asc" }] });
+  const [users, freeDrivers] = await Promise.all([
+    db.user.findMany({ orderBy: [{ isActive: "desc" }, { createdAt: "asc" }], include: { employee: { select: { fullName: true } } } }),
+    db.employee.findMany({ where: { role: "DRIVER", status: "ACTIVE", user: null }, orderBy: { fullName: "asc" }, select: { id: true, fullName: true } }),
+  ]);
 
   return (
     <>
@@ -38,13 +41,21 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
       <div className="bg-white border border-border-color rounded-md p-4 mb-3">
         <h2 className="text-lg text-title mb-3">Add a user</h2>
-        <form action={createUser} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
+        <form action={createUser} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-end">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={input} />
           <input name="email" type="email" required placeholder="Email" aria-label="Email" className={input} />
           <select name="role" defaultValue="DISPATCHER" aria-label="Role" className={input}>
             {roleOrder.map((r) => (
               <option key={r} value={r}>
                 {roleLabels[r]}
+              </option>
+            ))}
+          </select>
+          <select name="employeeId" defaultValue="" aria-label="Driver (for the Driver role)" className={input}>
+            <option value="">Driver record (only for the Driver role)…</option>
+            {freeDrivers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.fullName}
               </option>
             ))}
           </select>
@@ -91,6 +102,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                     {u.id === me.id ? <span className="text-default"> (you)</span> : null}
                     <br />
                     <span className="text-default">{u.email}</span>
+                    {u.employee ? <span className="text-default"> · driver {u.employee.fullName}</span> : null}
                   </td>
                   <td className="py-2.5 px-2">
                     <form action={changeRole} className="flex items-center gap-1">

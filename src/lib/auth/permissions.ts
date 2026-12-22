@@ -27,6 +27,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/reports/expenses",
   ],
   STORE_KEEPER: ["/inventory", "/maintenance", "/reports/inventory"],
+  DRIVER: ["/driver"],
 };
 
 /** Owners can do everything; managers can do everything except manage users. */
@@ -35,7 +36,9 @@ const managerDenied = ["/settings/users"];
 const matches = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
 
 export function canAccess(role: UserRole, pathname: string): boolean {
-  if (pathname === "/" || pathname === "/forbidden") return true;
+  // Drivers get their own home page instead of the company dashboard.
+  if (pathname === "/") return role !== "DRIVER";
+  if (pathname === "/forbidden") return true;
   // Everyone can open their own account page.
   if (pathname === "/settings" || matches(pathname, "/settings/account")) return true;
   if (role === "OWNER") return true;
@@ -51,6 +54,7 @@ export const roleLabels: Record<UserRole, string> = {
   DISPATCHER: "Dispatcher",
   ACCOUNTANT: "Accountant",
   STORE_KEEPER: "Store keeper",
+  DRIVER: "Driver",
 };
 
 export const roleDescriptions: Record<UserRole, string> = {
@@ -59,6 +63,7 @@ export const roleDescriptions: Record<UserRole, string> = {
   DISPATCHER: "Jobs, customers, rates, trucks, attendance, operations reports",
   ACCOUNTANT: "Invoices, payments, expenses, payroll, cash flow, sales and expenses reports",
   STORE_KEEPER: "Inventory, maintenance, inventory report",
+  DRIVER: "Only their own trips: start and deliver (linked to a driver record)",
 };
 
 export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price" | "trucks:edit" | "maintenance:edit" | "staff:edit" | "attendance:edit" | "expenses:edit" | "expenses:delete" | "invoices:edit" | "inventory:edit" | "payroll:edit";
@@ -70,6 +75,7 @@ const capabilities: Record<UserRole, Capability[]> = {
   DISPATCHER: ["customers:edit", "locations:edit", "jobs:edit", "attendance:edit"],
   ACCOUNTANT: ["customers:edit", "expenses:edit", "invoices:edit", "payroll:edit"],
   STORE_KEEPER: ["maintenance:edit", "inventory:edit"],
+  DRIVER: [],
 };
 
 export const can = (role: UserRole, capability: Capability): boolean => capabilities[role].includes(capability);
