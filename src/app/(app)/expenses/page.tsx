@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { ExpenseForm } from "@/components/fleet/ExpenseForm";
 import { FlashMessage } from "@/components/ui/FlashMessage";
@@ -99,7 +100,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                     <td className="py-2.5 px-2 text-xs text-title">{formatTZS(e.amount)}</td>
                     {canDelete ? (
                       <td className="py-2.5 px-2">
-                        <form action={deleteExpense}><input type="hidden" name="id" value={e.id} /><button type="submit" className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Delete</button></form>
+                        <form action={deleteExpense}><input type="hidden" name="id" value={e.id} /><ConfirmButton title="Delete this expense?" message="It will be removed from your records." className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Delete</ConfirmButton></form>
                       </td>
                     ) : null}
                   </tr>

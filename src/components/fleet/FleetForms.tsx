@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { addDocument, deleteDocument } from "@/app/(app)/trucks/actions";
 import { addService, completeService, deleteService } from "@/app/(app)/maintenance/actions";
 import { inputClass } from "@/components/ui/FormFields";
@@ -156,7 +157,7 @@ export function ServiceTable({ rows, canEdit, returnTo, showTruck }: { rows: Ser
                         <form action={deleteService}>
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="returnTo" value={returnTo} />
-                          <button type="submit" className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</button>
+                          <ConfirmButton title="Remove this record?" message="This cannot be undone here." className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</ConfirmButton>
                         </form>
                       </div>
                     )}
@@ -206,7 +207,7 @@ export function DocumentTable({ rows, canEdit, returnTo, showTruck }: { rows: Do
                     <form action={deleteDocument}>
                       <input type="hidden" name="id" value={d.id} />
                       <input type="hidden" name="returnTo" value={returnTo} />
-                      <button type="submit" className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</button>
+                      <ConfirmButton title="Remove this record?" message="This cannot be undone here." className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</ConfirmButton>
                     </form>
                   </td>
                 ) : null}

@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlashMessage } from "@/components/ui/FlashMessage";
@@ -54,7 +55,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <div className={card}>
             <div className="flex flex-wrap gap-2">
               {inv.status === "DRAFT" ? <form action={markSent}><input type="hidden" name="id" value={inv.id} /><button type="submit" className="btn-sm bg-primary border border-primary text-white cursor-pointer">Mark as sent</button></form> : null}
-              {inv.payments.length === 0 ? <form action={voidInvoice}><input type="hidden" name="id" value={inv.id} /><button type="submit" className={btn}>Void invoice</button></form> : null}
+              {inv.payments.length === 0 ? <form action={voidInvoice}><input type="hidden" name="id" value={inv.id} /><ConfirmButton title="Void this invoice?" message="A voided invoice can no longer be paid." className={btn}>Void invoice</ConfirmButton></form> : null}
             </div>
             {inv.status === "DRAFT" ? <p className="text-xs text-default mt-2 mb-0">Payments can be recorded once the invoice is marked as sent.</p> : null}
           </div>

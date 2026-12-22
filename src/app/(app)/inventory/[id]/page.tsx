@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemForm } from "@/components/fleet/ItemForm";
@@ -105,7 +106,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
             <div className={card}>
               <form action={setItemActive} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={item.id} /><input type="hidden" name="active" value={item.isActive ? "false" : "true"} />
-                <button type="submit" className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">{item.isActive ? "Deactivate item" : "Re-activate item"}</button>
+                <ConfirmButton title="Deactivate item?" message="It will be hidden from the list." ask={item.isActive} className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">{item.isActive ? "Deactivate item" : "Re-activate item"}</ConfirmButton>
                 <span className="text-xs text-default">Deactivated items are hidden from the list and cannot be moved.</span>
               </form>
             </div>

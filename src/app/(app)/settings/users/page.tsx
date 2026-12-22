@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PASSWORD_MIN } from "@/lib/auth/constants";
@@ -122,9 +123,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                         <form action={setActive}>
                           <input type="hidden" name="id" value={u.id} />
                           <input type="hidden" name="active" value={u.isActive ? "false" : "true"} />
-                          <button type="submit" className={smallBtn}>
+                          <ConfirmButton title="Deactivate user?" message="They will be signed out immediately." ask={u.isActive} className={smallBtn}>
                             {u.isActive ? "Deactivate" : "Re-activate"}
-                          </button>
+                          </ConfirmButton>
                         </form>
                       ) : null}
                       <details>

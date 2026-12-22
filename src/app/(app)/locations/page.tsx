@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -113,9 +114,9 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
                             <form action={setLocationActive}>
                               <input type="hidden" name="id" value={l.id} />
                               <input type="hidden" name="active" value={l.isActive ? "false" : "true"} />
-                              <button type="submit" className={smallBtn}>
+                              <ConfirmButton title="Deactivate location?" message="You can re-activate it later." ask={l.isActive} className={smallBtn}>
                                 {l.isActive ? "Deactivate" : "Re-activate"}
-                              </button>
+                              </ConfirmButton>
                             </form>
                           </div>
                         </td>
