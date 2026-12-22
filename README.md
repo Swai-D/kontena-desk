@@ -118,7 +118,7 @@ Notes:
 
 The `Mirror main to dnative-hash` GitHub Actions workflow pushes each update to `Swai-D/kontena-desk`'s `main` branch to `dnative-hash/kontena-desk`'s `main` branch. It uses a normal fast-forward push and will fail rather than overwrite unrelated commits on the destination.
 
-To enable it, create a fine-grained personal access token under the `dnative-hash` account, restricted to the `dnative-hash/kontena-desk` repository with **Contents: Read and write** permission. Add the token as the `DNATIVE_HASH_PUSH_TOKEN` Actions secret in `Swai-D/kontena-desk` (**Settings → Secrets and variables → Actions**). Do not commit the token or put it in `.env`.
+The mirror authenticates with a write-enabled SSH deploy key attached only to `dnative-hash/kontena-desk`. Its private key is stored as the `DNATIVE_HASH_DEPLOY_KEY` Actions secret in `Swai-D/kontena-desk`; never commit it or put it in `.env`.
 
 ## Scripts
 

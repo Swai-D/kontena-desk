@@ -26,13 +26,18 @@ jobs:
 
       - name: Push main to mirror
         env:
-          MIRROR_TOKEN: ${{ secrets.DNATIVE_HASH_PUSH_TOKEN }}
+          MIRROR_SSH_KEY: ${{ secrets.DNATIVE_HASH_DEPLOY_KEY }}
         run: |
-          if [ -z "$MIRROR_TOKEN" ]; then
-            echo "::error::Set the DNATIVE_HASH_PUSH_TOKEN Actions secret."
+          if [ -z "$MIRROR_SSH_KEY" ]; then
+            echo "::error::Set the DNATIVE_HASH_DEPLOY_KEY Actions secret."
             exit 1
           fi
 
-          auth="$(printf 'x-access-token:%s' "$MIRROR_TOKEN" | base64 -w 0)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
-            push https://github.com/dnative-hash/kontena-desk.git HEAD:main
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$MIRROR_SSH_KEY" > "$RUNNER_TEMP/dnative-mirror-key"
+          chmod 600 "$RUNNER_TEMP/dnative-mirror-key"
+          curl --fail --silent --show-error https://api.github.com/meta \
+            | jq -r '.ssh_keys[] | "github.com " + .' > "$HOME/.ssh/known_hosts"
+
+          git -c core.sshCommand="ssh -i $RUNNER_TEMP/dnative-mirror-key -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            push git@github.com:dnative-hash/kontena-desk.git HEAD:main
