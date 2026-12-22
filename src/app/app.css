@@ -5,3 +5,53 @@
 @media (min-width: 48rem) {
   .md\:hidden { display: none; }
 }
+
+/* Tables: the template's header band and row hover, on every list page. */
+.page-wrapper table thead tr { background: var(--color-light); }
+.page-wrapper table tbody tr:hover { background: color-mix(in srgb, var(--color-light) 60%, transparent); }
+.page-wrapper table th { white-space: nowrap; }
+@media (max-width: 47.99rem) {
+  /* Wide tables scroll sideways instead of squashing their columns. */
+  .page-wrapper .overflow-x-auto > table { min-width: 36rem; }
+}
+
+/* Forms: a clear focus state. */
+.page-wrapper input:focus,
+.page-wrapper select:focus,
+.page-wrapper textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+/* Saving feedback: forms disable the submit button while pending. */
+button[type="submit"]:disabled { opacity: .7; cursor: progress; }
+button[type="submit"]:disabled::after {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-inline-start: .5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.1em;
+  animation: spin-save .7s linear infinite;
+}
+@keyframes spin-save { to { transform: rotate(360deg); } }
+
+/* Loading placeholders while a page fetches its data. */
+.skeleton { background: var(--color-light); border-radius: 6px; animation: pulse-load 1.2s ease-in-out infinite alternate; }
+@keyframes pulse-load { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, button[type="submit"]:disabled::after { animation: none; }
+}
+
+/* Sidebar: the menu scrolls under a fixed logo (the template relied on SimpleBar's JS for this). */
+.sidebar .sidebar-inner {
+  position: absolute;
+  inset: var(--topbar-height) 0 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sidebar .sidebar-inner .sidebar-menu { margin-top: 0; }
