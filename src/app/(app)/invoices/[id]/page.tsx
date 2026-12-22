@@ -1,3 +1,4 @@
+import { PrintButton } from "@/components/ui/PrintButton";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -42,14 +43,9 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       <PageHeader
         title={inv.number}
         subtitle={`${inv.customer.name} · issued ${formatDate(inv.issueDate)} · due ${formatDate(inv.dueDate)}`}
-        actions={<><StatusBadge tone={tone[eff]}>{enumLabel(eff)}</StatusBadge><Link href="/invoices" className={btn}>Back to invoices</Link></>}
+        actions={<><StatusBadge tone={tone[eff]}>{enumLabel(eff)}</StatusBadge><PrintButton className={btn} /><Link href="/invoices" className={btn}>Back to invoices</Link></>}
       />
       <FlashMessage ok={sp.ok} error={sp.error} />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Total</div><div className="text-lg text-title font-semibold">{formatTZS(inv.total)}</div></div>
-        <div className={card}><div className="text-xs text-default">Paid</div><div className="text-lg text-title font-semibold">{formatTZS(paid)}</div></div>
-        <div className={card}><div className="text-xs text-default">Balance</div><div className="text-lg text-title font-semibold">{formatTZS(balance)}</div></div>
-      </div>
       <div className="flex flex-col gap-4">
         {canEdit && (inv.status === "DRAFT" || inv.status !== "VOID" && inv.payments.length === 0) ? (
           <div className={card}>
@@ -61,8 +57,21 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           </div>
         ) : null}
 
-        <div className={card}>
-          <h2 className="text-lg text-title mb-3">Jobs billed</h2>
+        <div id="printableCard" className={card}>
+          <div className="flex flex-wrap justify-between gap-4 pb-4 mb-4 border-b border-border-color">
+            <div>
+              <img src="/assets/img/logo.svg" alt="Kontena Desk" className="h-10 mb-2" />
+              <p className="text-xs text-default mb-0">Container haulage · Dar es Salaam</p>
+            </div>
+            <div className="text-end">
+              <h2 className="text-xl font-bold text-title mb-1">Invoice {inv.number}</h2>
+              <p className="text-xs text-default mb-0">Issued {formatDate(inv.issueDate)}</p>
+              <p className="text-xs text-default mb-0">Due {formatDate(inv.dueDate)}</p>
+            </div>
+          </div>
+          <p className="text-xs text-default mb-1">Billed to</p>
+          <p className="text-sm font-bold text-title mb-4">{inv.customer.name}</p>
+
           {inv.jobs.length === 0 ? <p className="text-xs text-default mb-0">No jobs on this invoice{inv.status === "VOID" ? " (voided, so the jobs were released)" : ""}.</p> : (
             <div className="overflow-x-auto"><table className="w-full text-sm">
               <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Job</th><th className={th}>Delivered</th><th className={th}>Route</th><th className={th}>Amount</th></tr></thead>
@@ -75,6 +84,11 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
                 </tr>))}</tbody>
             </table></div>
           )}
+          <dl className="ms-auto mt-4 mb-0 space-y-1 text-sm" style={{ maxWidth: "18rem" }}>
+            <div className="flex justify-between gap-3"><dt className="text-default">Total</dt><dd className="font-bold text-title mb-0">{formatTZS(inv.total)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-default">Paid</dt><dd className="text-title mb-0">{formatTZS(paid)}</dd></div>
+            <div className="flex justify-between gap-3 pt-2 border-t border-border-color"><dt className="font-bold text-title">Balance due</dt><dd className="text-lg font-bold text-title mb-0">{formatTZS(balance)}</dd></div>
+          </dl>
           {inv.notes ? <p className="text-xs text-default mt-3 mb-0">Notes: {inv.notes}</p> : null}
         </div>
 

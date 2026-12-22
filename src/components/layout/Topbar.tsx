@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { NavSection } from "@/lib/nav";
 import { ThemeToggle } from "./ThemeToggle";
 import { logout } from "@/lib/auth/actions";
@@ -14,21 +14,6 @@ function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
-}
-
-const noopSubscribe = () => () => {};
-
-/** Today's date, rendered only in the browser so it always uses the user's own day. */
-function TodayLabel() {
-  const label = useSyncExternalStore(
-    noopSubscribe,
-    () =>
-      new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
-        new Date(),
-      ),
-    () => "",
-  );
-  return <p className="text-[13px] text-title mb-0">{label}</p>;
 }
 
 export function Topbar({
@@ -44,7 +29,7 @@ export function Topbar({
   mini: boolean;
   user: ShellUser;
 }) {
-  const [panel, setPanel] = useState<"search" | "profile" | null>(null);
+  const [panel, setPanel] = useState<"search" | "profile" | "lang" | "bell" | "mail" | null>(null);
   const [query, setQuery] = useState("");
   const close = () => { setPanel(null); setQuery(""); };
   const pages = navigation
@@ -98,14 +83,14 @@ export function Topbar({
         </div>
 
         <div className="flex items-center gap-2 lg:w-full">
-          <div className="header-item me-auto hidden lg:flex items-center gap-3">
+          <div className="header-item me-auto hidden lg:flex">
             <div className="bg-white border border-border-color rounded-md py-[6px] px-2 flex items-center gap-2">
               <span className="bg-dark size-5 rounded-md flex items-center justify-center">
                 <i className="ph-duotone ph-truck text-white text-[12px]" />
               </span>
               <p className="text-[13px] text-title mb-0">Kontena Desk</p>
+              <i className="icon icon-ellipsis text-default" />
             </div>
-            <TodayLabel />
           </div>
 
           <div className="header-item">
@@ -118,16 +103,32 @@ export function Topbar({
             </button>
           </div>
 
-          <div className="header-item">
-            <Link
-              href="/jobs/new"
-              className="btn-sm bg-primary border border-primary text-white inline-flex items-center gap-1"
-            >
-              <i className="icon-plus" /> New Job
-            </Link>
-          </div>
+          {(
+            [
+              { id: "lang", icon: "translate", label: "Language", text: "English", dot: null },
+              { id: "bell", icon: "bell", label: "Notifications", text: "Items that need attention are on the dashboard.", dot: "bg-danger" },
+              { id: "mail", icon: "envelope-simple", label: "Messages", text: "No messages yet.", dot: "bg-success" },
+            ] as const
+          ).map((m) => (
+            <div key={m.id} className={`header-item relative ${m.id === "lang" ? "hidden lg:flex" : "hidden sm:flex"}`}>
+              <button type="button" className="bg-light border border-border-color rounded-md size-8 flex items-center justify-center relative cursor-pointer" aria-label={m.label} aria-expanded={panel === m.id} onClick={() => setPanel(panel === m.id ? null : m.id)}>
+                <i className={`ph-duotone ph-${m.icon}`} />
+                {m.dot ? <span className={`absolute size-1 rounded-full ${m.dot}`} style={{ top: 5, right: 5 }} /> : null}
+              </button>
+              {panel === m.id ? (
+                <>
+                  <div className="fixed inset-0" onClick={close} />
+                  <div className="absolute bg-white border border-border-color shadow rounded-md p-3 z-[80]" style={{ right: 0, top: "calc(100% + 8px)", width: 220 }}>
+                    <p className="text-sm font-bold text-title mb-1">{m.label}</p>
+                    <p className="text-xs text-default mb-0">{m.text}</p>
+                    {m.id === "bell" ? <Link href="/" onClick={close} className="text-xs text-primary">Open dashboard</Link> : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ))}
 
-          <div className="header-item relative">
+          <div className="header-item relative ps-3 ms-1 border-s border-border-color">
             <button type="button" className="flex items-center bg-transparent border-0 p-0 cursor-pointer" aria-label="Account menu" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}>
               {avatar}
             </button>

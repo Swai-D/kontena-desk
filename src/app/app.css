@@ -55,3 +55,12 @@ button[type="submit"]:disabled::after {
   scrollbar-width: thin;
 }
 .sidebar .sidebar-inner .sidebar-menu { margin-top: 0; }
+
+/* Printing: the template shows only #printableCard. Keep it dark-on-white and unclipped. */
+@media print {
+  .navbar-header, .sidebar { display: none !important; }
+  .page-wrapper { margin: 0 !important; padding: 0 !important; }
+  #printableCard { border: 0; }
+  #printableCard .overflow-x-auto { overflow: visible; }
+  #printableCard .overflow-x-auto > table { min-width: 0; }
+}
