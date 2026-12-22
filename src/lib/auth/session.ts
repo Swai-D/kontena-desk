@@ -35,7 +35,7 @@ export async function destroySession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-export type CurrentUser = { id: string; name: string; email: string; role: UserRole };
+export type CurrentUser = { id: string; name: string; email: string; role: UserRole; employeeId: string | null };
 
 /** The signed-in user, or null. Checked against the database on every request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -43,11 +43,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { select: { id: true, name: true, email: true, role: true, isActive: true } } },
+    include: { user: { select: { id: true, name: true, email: true, role: true, isActive: true, employeeId: true } } },
   });
   if (!session || session.expiresAt < new Date() || !session.user.isActive) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role };
+  const { id, name, email, role, employeeId } = session.user;
+  return { id, name, email, role, employeeId };
 });
 
 export async function requireUser(): Promise<CurrentUser> {

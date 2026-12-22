@@ -12,6 +12,7 @@ import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { point } from "@/lib/geo";
 import { mapsConfig } from "@/lib/maps-config";
+import { whatsappLink } from "@/lib/whatsapp";
 import { containerSizeLabel, enumLabel, formatDate, formatTime, formatTZS } from "@/lib/format";
 import { assignJob, cancelJob, deliverJob, startJob, updateJobDetails } from "../actions";
 
@@ -51,6 +52,22 @@ export default async function JobPage({
         db.employee.findMany({ where: { role: "DRIVER", status: "ACTIVE" }, orderBy: { fullName: "asc" } }),
       ])
     : [[], []];
+
+  const waLink =
+    job.driver && (job.status === "ASSIGNED" || job.status === "IN_TRANSIT")
+      ? whatsappLink(
+          job.driver.phone,
+          [
+            `Hi ${job.driver.fullName.split(" ")[0]}, new trip ${job.jobNumber}:`,
+            `${job.pickup.name} → ${job.dropoff.name}`,
+            `${job.customer.name} · ${containerSizeLabel(job.containerSize)}${job.containerNumber ? ` · ${job.containerNumber}` : ""}`,
+            `Truck ${job.truck?.plateNumber ?? "—"} · ${formatDate(job.scheduledAt)}`,
+            job.notes ? `Note: ${job.notes}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        )
+      : null;
 
   const rows: [string, React.ReactNode][] = [
     ["Customer", job.customer.name],
@@ -126,6 +143,11 @@ export default async function JobPage({
                     <input type="hidden" name="id" value={job.id} />
                     <button type="submit" className={btnPrimary}>Mark delivered</button>
                   </form>
+                ) : null}
+                {waLink ? (
+                  <a href={waLink} target="_blank" rel="noopener noreferrer" className={btn}>
+                    Send to driver on WhatsApp
+                  </a>
                 ) : null}
                 {job.status === "PENDING" ? <span className="text-xs text-default">Assign a truck and driver below to continue.</span> : null}
                 <form action={cancelJob}>

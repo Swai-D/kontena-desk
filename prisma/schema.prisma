@@ -18,6 +18,7 @@ enum UserRole {
   DISPATCHER
   ACCOUNTANT
   STORE_KEEPER
+  DRIVER
 }
 
 model User {
@@ -30,6 +31,10 @@ model User {
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  // Only for DRIVER users: which driver record this login belongs to.
+  employeeId String?   @unique
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
 
   sessions Session[]
 }
@@ -245,6 +250,7 @@ model Employee {
   attendance Attendance[]
   payroll    PayrollEntry[]
   expenses   Expense[]
+  user       User?
 }
 
 enum AttendanceStatus {

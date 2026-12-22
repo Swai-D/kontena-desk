@@ -6,6 +6,7 @@ import { can } from "@/lib/auth/permissions";
 import { requireCapability } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { flash } from "@/lib/flash";
+import { deliverTrip, releaseTruck, startTrip } from "@/lib/job-flow";
 import { assignmentProblem, nextJobNumber, parseLocalDate } from "@/lib/jobs";
 import { findRate } from "@/lib/rates";
 import { optionalText, tzsAmount } from "@/lib/validation";
@@ -125,25 +126,9 @@ export async function startJob(formData: FormData) {
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
-  const job = await db.job.findUnique({ where: { id: parsed.data.id } });
-  if (!job || job.status !== "ASSIGNED" || !job.truckId || !job.driverId) flash(path, "error", "Assign a truck and driver first.");
-  const busy = await db.job.findFirst({
-    where: { status: "IN_TRANSIT", id: { not: job!.id }, OR: [{ truckId: job!.truckId }, { driverId: job!.driverId }] },
-    include: { truck: true, driver: true },
-  });
-  if (busy) {
-    flash(path, "error", `${busy.truckId === job!.truckId ? busy.truck?.plateNumber : busy.driver?.fullName} is already on ${busy.jobNumber}. Deliver it first.`);
-  }
-  const res = await db.job.updateMany({ where: { id: job!.id, status: "ASSIGNED" }, data: { status: "IN_TRANSIT", startedAt: new Date() } });
-  if (res.count === 0) flash(path, "error", "This job can no longer be started.");
-  await db.truck.update({ where: { id: job!.truckId! }, data: { status: "ON_JOB" } });
+  const problem = await startTrip(parsed.data.id);
+  if (problem) flash(path, "error", problem);
   flash(path, "ok", "Trip started.");
-}
-
-async function releaseTruck(truckId: string | null) {
-  if (!truckId) return;
-  const stillBusy = await db.job.count({ where: { truckId, status: "IN_TRANSIT" } });
-  if (stillBusy === 0) await db.truck.updateMany({ where: { id: truckId, status: "ON_JOB" }, data: { status: "AVAILABLE" } });
 }
 
 export async function deliverJob(formData: FormData) {
@@ -151,11 +136,8 @@ export async function deliverJob(formData: FormData) {
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
-  const job = await db.job.findUnique({ where: { id: parsed.data.id } });
-  if (!job) flash("/jobs", "error", "Job not found.");
-  const res = await db.job.updateMany({ where: { id: job!.id, status: "IN_TRANSIT" }, data: { status: "DELIVERED", deliveredAt: new Date() } });
-  if (res.count === 0) flash(path, "error", "Only a trip in transit can be marked delivered.");
-  await releaseTruck(job!.truckId);
+  const problem = await deliverTrip(parsed.data.id);
+  if (problem) flash(path, "error", problem);
   flash(path, "ok", "Marked as delivered.");
 }
 

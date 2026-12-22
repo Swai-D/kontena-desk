@@ -9,7 +9,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { requireAccess, revokeUserSessions } from "@/lib/auth/session";
 
 const PAGE = "/settings/users";
-const roles = ["OWNER", "MANAGER", "DISPATCHER", "ACCOUNTANT", "STORE_KEEPER"] as const;
+const roles = ["OWNER", "MANAGER", "DISPATCHER", "ACCOUNTANT", "STORE_KEEPER", "DRIVER"] as const;
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
 const password = z
@@ -36,9 +36,20 @@ async function otherActiveOwners(excludingId: string): Promise<number> {
 export async function createUser(formData: FormData): Promise<void> {
   await requireOwner();
   const parsed = z
-    .object({ name: z.string().trim().min(2, "Enter a name."), email, role: z.enum(roles), password })
+    .object({ name: z.string().trim().min(2, "Enter a name."), email, role: z.enum(roles), password, employeeId: z.string().optional() })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) done("error", parsed.error.issues[0].message);
+
+  // A driver login must belong to one active driver who doesn't have a login yet.
+  let employeeId: string | undefined;
+  if (parsed.data.role === "DRIVER") {
+    if (!parsed.data.employeeId) done("error", "Pick which driver this login is for.");
+    const driver = await db.employee.findFirst({
+      where: { id: parsed.data.employeeId, role: "DRIVER", status: "ACTIVE", user: null },
+    });
+    if (!driver) done("error", "That driver doesn't exist, is not active, or already has a login.");
+    employeeId = driver.id;
+  }
 
   if (await db.user.findUnique({ where: { email: parsed.data.email } })) {
     done("error", "A user with that email already exists.");
@@ -48,6 +59,7 @@ export async function createUser(formData: FormData): Promise<void> {
       name: parsed.data.name,
       email: parsed.data.email,
       role: parsed.data.role,
+      employeeId,
       passwordHash: await hashPassword(parsed.data.password),
     },
   });
@@ -65,7 +77,14 @@ export async function changeRole(formData: FormData): Promise<void> {
     if (target.id === me.id) done("error", "You can't take the owner role away from yourself.");
     if ((await otherActiveOwners(target.id)) === 0) done("error", "There must always be at least one active owner.");
   }
-  await db.user.update({ where: { id: target.id }, data: { role: parsed.data.role } });
+  if (parsed.data.role === "DRIVER" && target.role !== "DRIVER") {
+    done("error", "Driver logins are created with “Add a user”, so they can be linked to a driver.");
+  }
+  // Leaving the driver role also unlinks the driver record.
+  await db.user.update({
+    where: { id: target.id },
+    data: { role: parsed.data.role, ...(parsed.data.role !== "DRIVER" ? { employeeId: null } : {}) },
+  });
   done("ok", `${target.name} is now ${parsed.data.role.toLowerCase().replace("_", " ")}.`);
 }
 

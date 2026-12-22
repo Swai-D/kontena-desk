@@ -16,6 +16,10 @@ export const navigation: NavSection[] = [
     items: [{ label: "Dashboard", href: "/", icon: "squares-four" }],
   },
   {
+    title: "My work",
+    items: [{ label: "My Jobs", href: "/driver", icon: "truck" }],
+  },
+  {
     title: "Operations",
     items: [
       {
@@ -103,6 +107,11 @@ export function findNavLabel(pathname: string): string | null {
 /** The sidebar a given role should see: allowed pages only, no empty sections. */
 export function navigationFor(role: UserRole): NavSection[] {
   return navigation
+    .map((section) => ({
+      ...section,
+      // "My Jobs" is only for driver logins; everyone else uses the full Jobs pages.
+      items: section.items.filter((item) => item.href !== "/driver" || role === "DRIVER"),
+    }))
     .map((section) => ({
       ...section,
       items: section.items
