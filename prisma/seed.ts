@@ -178,7 +178,19 @@ async function main() {
       allJobs.push(job);
     }
   }
-  await db.truck.update({ where: { id: trucks[0].id }, data: { status: "ON_JOB" } });
+  // Keep each truck's status in step with its active jobs (same rule the app uses).
+  const busyTruckIds = new Set(
+    allJobs
+      .filter((j) => j.status === "ASSIGNED" || j.status === "IN_TRANSIT")
+      .map((j) => j.truckId)
+      .filter((id): id is string => id !== null),
+  );
+  for (const truck of trucks) {
+    await db.truck.update({
+      where: { id: truck.id },
+      data: { status: busyTruckIds.has(truck.id) ? "ON_JOB" : "AVAILABLE" },
+    });
+  }
 
   // ── Invoices: one per customer per month for delivered jobs older than 30 days ──
   let invSeq = 1;
