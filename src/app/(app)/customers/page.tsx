@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -128,9 +129,9 @@ export default async function CustomersPage({
                           <form action={setCustomerActive}>
                             <input type="hidden" name="id" value={c.id} />
                             <input type="hidden" name="active" value={c.isActive ? "false" : "true"} />
-                            <button type="submit" className={smallBtn}>
+                            <ConfirmButton title="Deactivate customer?" message="You can re-activate it later." ask={c.isActive} className={smallBtn}>
                               {c.isActive ? "Deactivate" : "Re-activate"}
-                            </button>
+                            </ConfirmButton>
                           </form>
                         </div>
                       </td>

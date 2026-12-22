@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -105,7 +106,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                           </form>
                           <div className="flex gap-3">
                             <form action={recalcTrips}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="month" value={month} /><button type="submit" className="text-xs text-primary bg-transparent border-0 p-0 cursor-pointer">Recalculate trip pay</button></form>
-                            <form action={removeEntry}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="month" value={month} /><button type="submit" className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</button></form>
+                            <form action={removeEntry}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="month" value={month} /><ConfirmButton title="Remove payroll entry?" message="This entry will be taken out of the month." className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</ConfirmButton></form>
                           </div>
                         </div>
                       )}

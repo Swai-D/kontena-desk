@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -197,9 +198,9 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                             <form action={setRateActive}>
                               <input type="hidden" name="id" value={r.id} />
                               <input type="hidden" name="active" value={r.isActive ? "false" : "true"} />
-                              <button type="submit" className={smallBtn}>
+                              <ConfirmButton title="Deactivate rate?" message="You can re-activate it later." ask={r.isActive} className={smallBtn}>
                                 {r.isActive ? "Deactivate" : "Re-activate"}
-                              </button>
+                              </ConfirmButton>
                             </form>
                           </div>
                         </td>

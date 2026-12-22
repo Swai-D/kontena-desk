@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlashMessage } from "@/components/ui/FlashMessage";
@@ -108,7 +109,7 @@ export default async function JobPage({
                 {job.status === "PENDING" ? <span className="text-xs text-default">Assign a truck and driver below to continue.</span> : null}
                 <form action={cancelJob}>
                   <input type="hidden" name="id" value={job.id} />
-                  <button type="submit" className={btn}>Cancel job</button>
+                  <ConfirmButton title="Cancel this job?" message="The job will be marked as cancelled." className={btn}>Cancel job</ConfirmButton>
                 </form>
               </div>
             </div>
