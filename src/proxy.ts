@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE = "kd_session";
-const PUBLIC_PATHS = ["/login", "/setup"];
+const PUBLIC_PATHS = ["/login", "/setup", "/api/health"];
 
 // Quick, optimistic check: no session cookie means no need to render anything.
 // The real check (token valid, user active, role allowed) happens on the server in each layout/page.

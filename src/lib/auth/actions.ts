@@ -31,8 +31,10 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const keep = { email: typedEmail };
   if (!parsedEmail.success || !pass) return { error: "Enter your email and password.", values: keep };
 
-  // Limit guessing per email + address. (X-Forwarded-For is only trustworthy behind your own proxy.)
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // Limit guessing per email + address. Behind Railway's proxy the last X-Forwarded-For entry is the one
+  // the proxy added (the first can be forged by the client).
+  const forwarded = (await headers()).get("x-forwarded-for")?.split(",");
+  const ip = forwarded?.[forwarded.length - 1]?.trim() || "unknown";
   const key = `${parsedEmail.data}|${ip}`;
   if (isLimited(key)) return { error: "Too many failed attempts. Try again in 15 minutes.", values: keep };
 

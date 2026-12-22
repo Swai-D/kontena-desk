@@ -79,6 +79,41 @@ Google Maps is optional. In Google Cloud, enable billing, **Maps JavaScript API*
 
 The GPS adapter currently expects a bearer-authenticated HTTP endpoint returning an array (or `{ "data": [...] }`) with `deviceId`, optional `plate`, `lat`, `lng`, `speed`, `heading`, and `timestamp`. Adapt the server-only `src/lib/tracking/http-provider.ts` to the GPS vendor's actual API. Until that is configured, production tracking is off; do not use demo positions as real vehicle locations.
 
+## Deploy on Railway
+
+Same pattern as Brela Desk: the repo carries `railway.json`, and Railway builds it with Nixpacks.
+
+1. Keep the GitHub repo **private**, with everything merged to `main`.
+2. Railway → **New Project → Deploy from GitHub repo** → pick `kontena-desk`. The first build will fail until step 4 is done; that is fine.
+3. In the same project: **+ New → Database → Add PostgreSQL**.
+4. Open the app service → **Variables** and add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference the Postgres service) |
+   | `NODE_ENV` | `production` |
+   | `OWNER_NAME`, `OWNER_EMAIL`, `OWNER_PASSWORD` | your first Owner login (see below) |
+   | `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID` | optional, for the Google map (restrict the key to your domain) |
+   | `TRACKING_PROVIDER`, `TRACKING_API_URL`, `TRACKING_API_KEY` | optional, once you have a GPS provider |
+
+5. **Settings → Networking → Generate Domain** (or add your own domain), then redeploy and open it.
+6. Sign in with the owner you set, then **delete `OWNER_PASSWORD`** from the Variables. Add the rest of the team under **Settings > Users**.
+
+What happens on every deploy (see `railway.json`):
+
+- **Build:** `npm run build` (generates the Prisma client, builds Next.js).
+- **Before the new version starts:** `npm run db:deploy` applies any new migrations, then `npm run db:bootstrap` creates the first owner **only if the database has no users yet**. If either fails, the deploy stops and the old version keeps running.
+- **Start:** `npm start`, with Railway's health check on `/api/health` (it answers `{"ok":true}` only when the database is reachable).
+
+Notes:
+
+- New database changes: run `npm run db:migrate` locally, commit the new folder in `prisma/migrations/`, merge. The next deploy applies it.
+- Never run `npm run db:seed` against production: it refuses to run there, because it contains sample data. Enter your real customers, locations and route rates through the app.
+- Turn on **backups** for the Postgres service (Railway → Postgres → Backups). Everything lives in that database.
+- The login throttle is kept in the app's memory, so run **one** instance (the default). Behind Railway's proxy the visitor's address is read from the last `X-Forwarded-For` entry.
+- Google Fonts and (without a Google key) OpenStreetMap tiles are loaded by the browser from the internet.
+- Prices are whole Tanzanian shillings; dates and "today" use Dar es Salaam time.
+
 ## Scripts
 
 | Command | What it does |
@@ -88,6 +123,7 @@ The GPS adapter currently expects a bearer-authenticated HTTP endpoint returning
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run db:migrate` | Create/apply migrations in development |
 | `npm run db:deploy` | Apply migrations in production |
+| `npm run db:bootstrap` | Create the first owner from `OWNER_*` variables (production deploys run it for you) |
 | `npm run db:seed` | Load demo data (refuses to run in production) |
 | `npm run db:studio` | Browse the database |
 

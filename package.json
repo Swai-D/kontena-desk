@@ -7,12 +7,15 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "apexcharts": "^8.10.1",
+    "dotenv": "^18.0.10",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -22,11 +25,8 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "dotenv": "^18.0.10",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
-    "prisma": "^7.10.1",
-    "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   },
   "scripts": {
@@ -39,6 +39,10 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:bootstrap": "tsx --conditions=react-server prisma/bootstrap-owner.ts"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
