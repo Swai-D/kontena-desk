@@ -1,3 +1,4 @@
+import { JobSteps } from "@/components/jobs/JobSteps";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -75,6 +76,7 @@ export default async function JobPage({
         }
       />
       <FlashMessage ok={ok} error={error} />
+      <JobSteps status={job.status} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white border border-border-color rounded-md p-4">

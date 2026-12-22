@@ -37,6 +37,7 @@ export function AppShell({
         onToggleMobile={() => setMobileOpen((v) => !v)}
         mini={mini}
         user={user}
+        navigation={navigation}
       />
       <Sidebar navigation={navigation} onToggleMini={toggleMini} onClose={() => setMobileOpen(false)} />
       <div

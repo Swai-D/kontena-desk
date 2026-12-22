@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 const inputClass =
   "w-full px-3 py-2.5 text-sm border border-border-color rounded-md bg-white focus:outline-none focus:ring-0";
 
@@ -20,22 +24,43 @@ export function Field({
   minLength?: number;
   defaultValue?: string;
 }) {
+  const [show, setShow] = useState(false);
+  const isPassword = type === "password";
   return (
     <div>
       <label htmlFor={name} className="text-sm font-semibold text-gray-900 mb-1 block">
         {label}
       </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        required={required}
-        minLength={minLength}
-        defaultValue={defaultValue}
-        className={inputClass}
-      />
+      <div className="relative">
+        {isPassword ? (
+          <span className="absolute flex items-center text-default" style={{ left: 12, top: 0, bottom: 0 }}>
+            <i className="icon icon-lock" />
+          </span>
+        ) : null}
+        <input
+          id={name}
+          name={name}
+          type={isPassword && show ? "text" : type}
+          autoComplete={autoComplete}
+          placeholder={placeholder ?? (isPassword ? "************" : undefined)}
+          required={required}
+          minLength={minLength}
+          defaultValue={defaultValue}
+          className={inputClass}
+          style={isPassword ? { paddingLeft: 36, paddingRight: 40 } : undefined}
+        />
+        {isPassword ? (
+          <button
+            type="button"
+            onClick={() => setShow((v) => !v)}
+            aria-label={show ? "Hide password" : "Show password"}
+            className="absolute flex items-center px-3 bg-transparent border-0 cursor-pointer text-default"
+            style={{ right: 0, top: 0, bottom: 0 }}
+          >
+            <i className={`icon ${show ? "icon-eye" : "icon-eye-off"}`} />
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

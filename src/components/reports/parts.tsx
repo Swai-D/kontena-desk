@@ -33,8 +33,11 @@ export function DayPicker({ base, day, today, prev, next }: { base: string; day:
 export function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className={card}>
-      <div className="text-xs text-default">{label}</div>
-      <div className="text-lg text-title font-semibold">{value}</div>
+      <div className="size-9 bg-primary rounded-md flex items-center justify-center mb-3">
+        <i className="ph-duotone ph-chart-bar text-xl text-white" />
+      </div>
+      <div className="text-xs text-default mb-1">{label}</div>
+      <div className="text-2xl max-lg:text-lg text-gray-900 font-bold break-words">{value}</div>
       {sub ? <div className="text-xs text-default">{sub}</div> : null}
     </div>
   );
@@ -47,7 +50,7 @@ export function Share({ value, total }: { value: number; total: number }) {
     <div style={{ minWidth: "6rem" }}>
       <span className="text-title">{pct}%</span>
       <div style={{ height: 4, background: "rgba(128,128,128,.2)", borderRadius: 2, marginTop: 2 }}>
-        <div style={{ height: 4, width: `${pct}%`, background: "var(--bs-primary, #0d6efd)", borderRadius: 2 }} />
+        <div style={{ height: 4, width: `${pct}%`, background: "var(--color-primary)", borderRadius: 2 }} />
       </div>
     </div>
   );
