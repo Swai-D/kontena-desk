@@ -76,9 +76,13 @@ export function DashboardView({ data }: { data: DashboardData }) {
           icon="gas-pump"
           tone="orange"
           footer={
-            <span className={profit >= 0 ? "text-success" : "text-danger"}>
-              {profit >= 0 ? "Profit" : "Loss"} {formatTZS(Math.abs(profit))}
-            </span>
+            <>
+              <span>Fuel {formatTZS(data.fuelThisMonth)}</span>
+              <span>·</span>
+              <span className={profit >= 0 ? "text-success" : "text-danger"}>
+                {profit >= 0 ? "Profit" : "Loss"} {formatTZS(Math.abs(profit))}
+              </span>
+            </>
           }
         />
       </div>
@@ -157,6 +161,110 @@ export function DashboardView({ data }: { data: DashboardData }) {
             </div>
           </div>
         </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 mb-3">
+        <div className="bg-white border border-border-color rounded-md p-4 lg:col-span-8" data-testid="fleet-board">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg max-lg:text-[17px] text-title mb-0">Fleet status</h2>
+            <Link
+              href="/trucks"
+              className="btn-sm bg-white border border-border-color text-gray-900 inline-flex items-center gap-1 hover:bg-primary hover:text-white hover:border-primary"
+            >
+              Trucks <i className="icon-chevron-right" />
+            </Link>
+          </div>
+          {data.fleetBoard.length === 0 ? (
+            <p className="text-xs text-default mb-0">No trucks yet. Add one under Trucks.</p>
+          ) : (
+            <div className="space-y-3">
+              {data.fleetBoard.map((t) => (
+                <div key={t.id} className="flex items-center gap-3 pb-3 border-b border-border-color last:border-0">
+                  <div className="size-9 rounded-md bg-primary-transparent flex items-center justify-center shrink-0">
+                    <i className="ph-duotone ph-truck text-primary" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-title mb-0">
+                      {t.plateNumber}
+                      {t.label ? <span className="text-default font-normal"> · {t.label}</span> : null}
+                    </p>
+                    <p className="text-[11px] text-default mb-0 truncate">
+                      {t.job
+                        ? `${t.job.jobNumber} · ${t.job.route}${t.job.driver ? ` · ${t.job.driver}` : ""}`
+                        : t.status === "MAINTENANCE"
+                          ? "In the workshop"
+                          : "No job right now"}
+                    </p>
+                  </div>
+                  <StatusBadge
+                    tone={
+                      t.job?.status === "IN_TRANSIT"
+                        ? "info"
+                        : t.status === "MAINTENANCE"
+                          ? "danger"
+                          : t.job
+                            ? "warning"
+                            : "success"
+                    }
+                  >
+                    {t.job?.status === "IN_TRANSIT" ? "On the road" : t.job ? "Assigned" : enumLabel(t.status)}
+                  </StatusBadge>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-[11px] text-default mt-3 mb-0">
+            Shows each truck&apos;s current job. Live GPS position is not connected yet.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 lg:col-span-4">
+          <div className="bg-white border border-border-color rounded-md p-4" data-testid="attendance-widget">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg max-lg:text-[17px] text-title mb-0">Drivers today</h2>
+              <Link href="/attendance" className="text-xs text-primary">
+                Attendance
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div>
+                <h3 className="text-xl font-bold text-success mb-0">{data.attendance.present}</h3>
+                <p className="text-[11px] text-default mb-0">Present</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-danger mb-0">{data.attendance.absent}</h3>
+                <p className="text-[11px] text-default mb-0">Absent</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-900 mb-0">{data.attendance.leave}</h3>
+                <p className="text-[11px] text-default mb-0">Leave / off</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-warning mb-0">{data.attendance.notMarked}</h3>
+                <p className="text-[11px] text-default mb-0">Not marked</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-border-color rounded-md p-4" data-testid="top-customers">
+            <h2 className="text-lg max-lg:text-[17px] text-title mb-3">Top customers this month</h2>
+            {data.topCustomers.length === 0 ? (
+              <p className="text-xs text-default mb-0">No delivered jobs this month yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {data.topCustomers.map((c) => (
+                  <div key={c.name} className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-title truncate mb-0">{c.name}</p>
+                      <p className="text-[11px] text-default mb-0">{c.jobs} jobs</p>
+                    </div>
+                    <span className="text-xs text-gray-900 shrink-0">{formatTZS(c.revenue)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
