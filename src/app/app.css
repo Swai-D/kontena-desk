@@ -64,3 +64,53 @@ button[type="submit"]:disabled::after {
   #printableCard .overflow-x-auto { overflow: visible; }
   #printableCard .overflow-x-auto > table { min-width: 0; }
 }
+
+/* Truck page. The compiled template CSS has no utilities for this layout. */
+.truck-page { display: flex; flex-direction: column; gap: 1rem; }
+.truck-page section { min-width: 0; scroll-margin-top: 5rem; }
+.truck-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.truck-route { display: flex; align-items: center; gap: .5rem; padding: .25rem .75rem .25rem .25rem; border: 1px solid var(--color-border-color); border-radius: 999px; background: var(--color-white); }
+.truck-hero { display: grid; gap: 1.25rem; align-items: center; }
+.truck-art { width: 100%; max-width: 18rem; justify-self: center; }
+.truck-avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; background: var(--color-primary-transparent); color: var(--color-primary); }
+.truck-fact { display: flex; align-items: center; gap: .5rem; padding-inline-end: 1rem; margin-inline-end: 1rem; border-inline-end: 1px dashed var(--color-border-color); }
+.truck-fact:last-child { border: 0; margin: 0; padding: 0; }
+.truck-hint { display: block; font-size: 11px; line-height: 1.45; color: var(--color-default); margin: 0; font-weight: 400; }
+.truck-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.truck-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; padding: .75rem; border: 1px solid var(--color-border-color); border-radius: 8px; }
+.truck-kpi-icon { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 6px; display: grid; place-items: center; }
+.truck-cols { display: grid; gap: 1rem; align-items: stretch; }
+.truck-title { display: flex; align-items: center; gap: .5rem; font-size: .9375rem; color: var(--color-title); margin-bottom: 1rem; }
+.truck-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.truck-page .truck-list li, .truck-page .truck-timeline li { list-style: none; margin: 0; }
+.truck-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .625rem .75rem; border: 1px solid var(--color-border-color); border-radius: 8px; }
+a.truck-row:hover { border-color: var(--color-primary); }
+.truck-row.is-overdue { border-color: color-mix(in srgb, var(--color-danger) 40%, transparent); background: var(--color-danger-transparent); }
+.truck-row.is-soon { border-color: color-mix(in srgb, var(--color-warning) 40%, transparent); }
+.truck-row > span:last-child:not(:first-child) { flex: none; }
+.truck-timeline { list-style: none; margin: 0; padding: 0; }
+.truck-timeline li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; position: relative; padding: 0 0 1rem 1.25rem; }
+.truck-timeline li::before { content: ""; position: absolute; left: 0; top: .2rem; width: .65rem; height: .65rem; border-radius: 50%; border: 2px solid var(--color-primary); }
+.truck-timeline li:not(:last-child)::after { content: ""; position: absolute; left: .3rem; top: 1rem; bottom: .1rem; border-left: 1px dashed var(--color-border-color); }
+.trip-chart { width: 100%; height: auto; display: block; }
+.trip-chart text { font-size: 10px; fill: var(--color-default); }
+.trip-chart .grid-line { stroke: var(--color-border-color); stroke-dasharray: 3 3; }
+.trip-chart .dot { fill: var(--color-white); stroke: var(--color-primary); stroke-width: 1.8; }
+.health-gauge { display: block; width: 100%; max-width: 15rem; margin: 0 auto .25rem; }
+.health-gauge .score { font-size: 34px; font-weight: 700; fill: var(--color-title); }
+.health-gauge .of { font-size: 13px; font-weight: 400; fill: var(--color-default); }
+.health-gauge .rating { font-size: 13px; font-weight: 600; }
+@media (min-width: 48rem) {
+  .truck-hero { grid-template-columns: 15rem minmax(0, 1fr); }
+  .truck-kpis { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .truck-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .truck-health { grid-column: 1 / -1; }
+}
+@media (min-width: 80rem) {
+  .truck-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+  .truck-health { grid-column: auto; }
+}
+@media (min-width: 87.5rem) {
+  .truck-hero { grid-template-columns: 15rem minmax(0, 1fr) 22rem; }
+  .truck-kpis { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
