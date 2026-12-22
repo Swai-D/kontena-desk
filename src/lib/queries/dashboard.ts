@@ -141,8 +141,7 @@ export async function getDashboardData(): Promise<DashboardData> {
         model: true,
         jobs: {
           where: { status: { in: ["ASSIGNED", "IN_TRANSIT"] } },
-          orderBy: { scheduledAt: "asc" },
-          take: 1,
+          orderBy: { scheduledAt: "desc" },
           select: {
             jobNumber: true,
             status: true,
@@ -169,7 +168,8 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   const att = (s: string) => todayAttendance.filter((a) => a.status === s).length;
   const fleetBoard: FleetTruck[] = fleetTrucks.map((t) => {
-    const j = t.jobs[0];
+    // Prefer the job that is actually on the road; fall back to the latest assigned one.
+    const j = t.jobs.find((job) => job.status === "IN_TRANSIT") ?? t.jobs[0];
     return {
       id: t.id,
       plateNumber: t.plateNumber,
