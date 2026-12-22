@@ -37,7 +37,7 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
         <StatCard
           label="Jobs today"
           value={String(data.today.total)}
@@ -215,13 +215,11 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
                   </div>
                   <StatusBadge
                     tone={
-                      t.job?.status === "IN_TRANSIT"
-                        ? "info"
+                      t.job
+                        ? jobStatusTone[t.job.status]
                         : t.status === "MAINTENANCE"
                           ? "danger"
-                          : t.job
-                            ? "warning"
-                            : "success"
+                          : "success"
                     }
                   >
                     {t.job?.status === "IN_TRANSIT" ? "On the road" : t.job ? "Assigned" : enumLabel(t.status)}
@@ -288,7 +286,26 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
           {data.recentJobs.length === 0 ? (
             <p className="text-xs text-default mb-0">No jobs yet. Create the first one with “New Job”.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <ul className="md:hidden mb-0">
+              {data.recentJobs.map((j) => (
+                <li key={j.id} className="py-3 border-b border-border-color last:border-0">
+                  <Link href={`/jobs/${j.id}`} className="block">
+                    <span className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-semibold text-primary">{j.jobNumber}</span>
+                      <StatusBadge tone={jobStatusTone[j.status]}>{enumLabel(j.status)}</StatusBadge>
+                    </span>
+                    <span className="block text-xs font-semibold text-title">{j.customer}</span>
+                    <span className="block text-[11px] text-default">{j.pickup} → {j.dropoff}</span>
+                    <span className="flex justify-between gap-2 text-[11px] text-default mt-1">
+                      <span>{containerSizeLabel(j.containerSize)} · {formatDate(j.scheduledAt)}</span>
+                      <span className="font-semibold text-gray-900">{formatTZS(j.price)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-xs text-default border-b border-border-color">
@@ -330,6 +347,7 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
     </>
