@@ -65,6 +65,9 @@ export async function addExpense(_prev: ExpenseFormState, formData: FormData): P
 
 export async function deleteExpense(formData: FormData) {
   await requireCapability("expenses:delete");
-  const res = await db.expense.deleteMany({ where: { id: String(formData.get("id") ?? "") } });
+  const id = String(formData.get("id") ?? "");
+  const linked = await db.expense.findFirst({ where: { id, payrollEntryId: { not: null } } });
+  if (linked) flash("/expenses", "error", "This is a salary payment. Undo it in Payroll instead.");
+  const res = await db.expense.deleteMany({ where: { id } });
   flash("/expenses", res.count ? "ok" : "error", res.count ? "Expense deleted." : "Expense not found.");
 }
