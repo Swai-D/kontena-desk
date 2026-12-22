@@ -36,7 +36,7 @@ export default async function ExpensesReport({ searchParams }: { searchParams: P
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <Kpi label="Total expenses" value={formatTZS(d.total)} sub={`${d.rows.length} entries`} />
         <Kpi label="Fuel" value={formatTZS(d.fuelTotal)} sub={d.litres ? `${d.litres.toLocaleString("en-US", { maximumFractionDigits: 1 })} L · avg ${formatTZS(d.avgPerLitre)}/L` : "No litres recorded"} />
-        <Kpi label="Salaries" value="Not included" sub="Added when payroll is built" />
+        <Kpi label="Salaries paid" value={formatTZS(d.byCategory.find((c) => c.name === "SALARIES")?.amount ?? 0)} sub="From Payroll, once marked paid" />
       </div>
       <div className="flex flex-col gap-4">
         <Breakdown title="By category" rows={d.byCategory} total={d.total} label={enumLabel} />

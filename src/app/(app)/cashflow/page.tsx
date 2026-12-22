@@ -21,7 +21,7 @@ export default async function CashFlow({ searchParams }: { searchParams: Promise
       <RangeFilter from={range.from} to={range.to} csvHref={`/cashflow/csv?from=${range.from}&to=${range.to}`} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <Kpi label="Money in (customer payments)" value={formatTZS(d.totalIn)} />
-        <Kpi label="Money out (expenses)" value={formatTZS(d.totalOut)} />
+        <Kpi label="Money out (expenses and salaries)" value={formatTZS(d.totalOut)} />
         <Kpi label="Net" value={formatTZS(d.totalIn - d.totalOut)} />
       </div>
       <div className={card}>
@@ -35,7 +35,7 @@ export default async function CashFlow({ searchParams }: { searchParams: Promise
               </tr>))}</tbody>
           </table></div>
         )}
-        <p className="text-xs text-default mt-3 mb-0">Salaries are not included until payroll is added, so real profit is lower than the net shown.</p>
+        <p className="text-xs text-default mt-3 mb-0">Salaries count as money out when they are marked paid in Payroll.</p>
       </div>
     </>
   );
