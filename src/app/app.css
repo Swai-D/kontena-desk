@@ -53,7 +53,9 @@ button[type="submit"]:disabled::after {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent; /* hidden until the menu is scrolled, like SimpleBar */
 }
+.sidebar .sidebar-inner[data-scrolling] { scrollbar-color: rgba(128, 128, 128, .5) transparent; }
 .sidebar .sidebar-inner .sidebar-menu { margin-top: 0; }
 
 /* Printing: the template shows only #printableCard. Keep it dark-on-white and unclipped. */

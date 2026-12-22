@@ -52,6 +52,16 @@ function SubmenuItem({ item, pathname, onNavigate }: { item: NavItem; pathname: 
   );
 }
 
+let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Show the scrollbar while scrolling, hide it shortly after the user stops. */
+function flashScrollbar(event: React.UIEvent<HTMLDivElement>) {
+  const menu = event.currentTarget;
+  menu.dataset.scrolling = "true";
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => delete menu.dataset.scrolling, 900);
+}
+
 export function Sidebar({
   navigation,
   onToggleMini,
@@ -91,7 +101,7 @@ export function Sidebar({
         </button>
       </div>
 
-      <div className="sidebar-inner">
+      <div className="sidebar-inner" onScroll={flashScrollbar}>
         <div id="sidebar-menu" className="sidebar-menu">
           <ul role="menu" aria-label="Main navigation">
             {navigation.map((section) => (
