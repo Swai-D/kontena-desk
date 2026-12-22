@@ -1,0 +1,38 @@
+name: Mirror main to dnative-hash
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-dnative-main
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Push main to dnative-hash/kontena-desk
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push main to mirror
+        env:
+          MIRROR_TOKEN: ${{ secrets.DNATIVE_HASH_PUSH_TOKEN }}
+        run: |
+          if [ -z "$MIRROR_TOKEN" ]; then
+            echo "::error::Set the DNATIVE_HASH_PUSH_TOKEN Actions secret."
+            exit 1
+          fi
+
+          auth="$(printf 'x-access-token:%s' "$MIRROR_TOKEN" | base64 -w 0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push https://github.com/dnative-hash/kontena-desk.git HEAD:main
