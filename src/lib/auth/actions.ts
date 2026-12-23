@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -91,6 +92,49 @@ export async function setupOwner(_prev: FormState, formData: FormData): Promise<
 export async function logout(): Promise<void> {
   await destroySession();
   redirect("/login");
+}
+
+export type ProfileState = { error?: string; ok?: boolean };
+
+/** A signed-in user can update their own display name and sign-in email. */
+export async function updateProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const current = await getCurrentUser();
+  if (!current) redirect("/login");
+
+  const parsed = z
+    .object({
+      name: z.string().trim().min(2, "Enter your name.").max(80, "Name is too long."),
+      email,
+    })
+    .safeParse({ name: formData.get("name"), email: formData.get("email") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const before = await db.user.findUnique({ where: { id: current.id }, select: { name: true, email: true } });
+  if (!before) redirect("/login");
+  if (before.name === parsed.data.name && before.email === parsed.data.email) return { ok: true };
+
+  const taken = await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
+  if (taken && taken.id !== current.id) return { error: "That email address is already in use." };
+
+  try {
+    const updated = await db.user.update({
+      where: { id: current.id },
+      data: parsed.data,
+      select: { name: true, email: true },
+    });
+    const changes: string[] = [];
+    if (before.name !== updated.name) changes.push(`name to ${updated.name}`);
+    if (before.email !== updated.email) changes.push(`sign-in email to ${updated.email}`);
+    await audit(current, "auth.update_profile", "User", current.id, `Updated own profile: ${changes.join(", ")}`);
+    revalidatePath("/", "layout");
+    revalidatePath("/settings/account");
+    return { ok: true };
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      return { error: "That email address is already in use." };
+    }
+    throw error;
+  }
 }
 
 export type PasswordState = { error?: string; ok?: boolean };

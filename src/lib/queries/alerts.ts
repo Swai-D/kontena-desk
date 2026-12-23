@@ -5,7 +5,7 @@
 import { db } from "@/lib/db";
 import { canAccess } from "@/lib/auth/permissions";
 import type { UserRole } from "@/generated/prisma/client";
-import { docTypeLabels, DUE_SOON_DAYS } from "@/lib/fleet";
+import { docTypeLabels, DUE_SOON_DAYS, latestDocuments } from "@/lib/fleet";
 import { addDays, daysUntil, formatTZS, startOfDay } from "@/lib/format";
 import { serviceDue } from "@/lib/truck-insights";
 
@@ -39,19 +39,8 @@ async function documentAlerts(): Promise<Alert[]> {
   const docs = await db.truckDocument.findMany({
     where: { truck: { status: { not: "INACTIVE" } } },
     include: { truck: { select: { plateNumber: true } } },
-    orderBy: { expiresAt: "desc" },
   });
-  // A renewal is saved as a new record, so only the latest one of each type counts.
-  // "Other" covers unrelated papers, which don't replace each other.
-  const seen = new Set<string>();
-  const latest = docs.filter((d) => {
-    if (d.type === "OTHER") return true;
-    const key = `${d.truckId}:${d.type}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  return latest
+  return latestDocuments(docs)
     .filter((d) => daysUntil(d.expiresAt) <= DUE_SOON_DAYS)
     .map((d) => ({
       id: `document:${d.id}`,
