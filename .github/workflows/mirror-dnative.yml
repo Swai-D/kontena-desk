@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,6 +16,8 @@ concurrency:
 jobs:
   mirror:
     name: Push main to dnative-hash/kontena-desk
+    # This file is mirrored too; only the source repo should run the sync.
+    if: github.repository == 'Swai-D/kontena-desk'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,8 +39,16 @@ jobs:
           install -m 700 -d "$HOME/.ssh"
           printf '%s\n' "$MIRROR_SSH_KEY" > "$RUNNER_TEMP/dnative-mirror-key"
           chmod 600 "$RUNNER_TEMP/dnative-mirror-key"
-          curl --fail --silent --show-error https://api.github.com/meta \
-            | jq -r '.ssh_keys[] | "github.com " + .' > "$HOME/.ssh/known_hosts"
 
+          # Trust GitHub's published SSH host keys.
+          curl --fail --silent --show-error -H "User-Agent: kontena-desk-mirror" \
+            https://api.github.com/meta -o "$RUNNER_TEMP/github-meta.json" || true
+          jq -r '.ssh_keys[] | "github.com " + .' "$RUNNER_TEMP/github-meta.json" \
+            > "$HOME/.ssh/known_hosts" 2>/dev/null || true
+          if [ ! -s "$HOME/.ssh/known_hosts" ]; then
+            ssh-keyscan -T 10 github.com > "$HOME/.ssh/known_hosts"
+          fi
+
+          # The destination is a mirror, so overwrite any local drift there.
           git -c core.sshCommand="ssh -i $RUNNER_TEMP/dnative-mirror-key -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            push git@github.com:dnative-hash/kontena-desk.git HEAD:main
+            push --force git@github.com:dnative-hash/kontena-desk.git HEAD:main
