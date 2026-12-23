@@ -7,8 +7,10 @@ import { StatusBadge, jobStatusTone } from "@/components/ui/StatusBadge";
 import { alertIcon } from "@/components/layout/alert-icons";
 import { DonutChart } from "./DonutChart";
 import { RevenueChart } from "./RevenueChart";
+import type { Checklist } from "@/lib/onboarding";
+import { OnboardingCard, OnboardingShow } from "./OnboardingCard";
 
-export function DashboardView({ data, greeting }: { data: DashboardData; greeting: string }) {
+export function DashboardView({ data, greeting, checklist }: { data: DashboardData; greeting: string; checklist: Checklist }) {
   const profit = data.month.revenue - data.month.expenses - data.month.payroll;
   const utilisation = data.fleet.total ? Math.round((data.fleet.onJob / data.fleet.total) * 100) : 0;
 
@@ -30,6 +32,8 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
           </Link>
         }
       />
+
+      {checklist.hidden ? <OnboardingShow /> : <OnboardingCard checklist={checklist} />}
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-3">
         <StatCard

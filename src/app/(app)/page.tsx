@@ -3,6 +3,7 @@ import { DashboardView } from "@/components/dashboard/DashboardView";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { requireUser } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/queries/dashboard";
+import { getChecklist } from "@/lib/onboarding";
 
 // Always read live numbers from the database.
 export const dynamic = "force-dynamic";
@@ -13,8 +14,9 @@ export default async function DashboardPage() {
   const user = await requireUser();
   if (user.role === "DRIVER") redirect("/driver");
   let data;
+  let checklist;
   try {
-    data = await getDashboardData(user.role);
+    [data, checklist] = await Promise.all([getDashboardData(user.role), getChecklist(user)]);
   } catch (error) {
     console.error("Dashboard query failed:", error);
     return (
@@ -32,5 +34,5 @@ export default async function DashboardPage() {
   }
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Dar_es_Salaam" }).format(new Date()));
   const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
-  return <DashboardView data={data} greeting={`Good ${part}, ${user.name.split(" ")[0]} 👋`} />;
+  return <DashboardView data={data} checklist={checklist} greeting={`Good ${part}, ${user.name.split(" ")[0]} 👋`} />;
 }
