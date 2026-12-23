@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { PASSWORD_MAX, PASSWORD_MIN } from "./constants";
 import { hashPassword, verifyPassword } from "./password";
@@ -42,12 +43,14 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const valid = await verifyPassword(pass, user?.passwordHash);
   if (!user || !valid || !user.isActive) {
     recordFailure(key);
+    await audit(user && user.isActive ? { id: user.id, name: user.name } : null, "auth.login_failed", "User", user?.id ?? null, `Failed sign-in for ${parsedEmail.data}${user && !user.isActive ? " (deactivated account)" : ""}`);
     return { error: "Wrong email or password.", values: keep };
   }
 
   clearFailures(key);
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);
+  await audit(user, "auth.login", "User", user.id, `${user.name} signed in`);
   redirect(safeNext(formData.get("next")));
 }
 
@@ -81,6 +84,7 @@ export async function setupOwner(_prev: FormState, formData: FormData): Promise<
     },
   });
   await createSession(user.id);
+  await audit(user, "auth.setup", "User", user.id, `Created the first owner account (${user.email})`);
   redirect("/");
 }
 
@@ -110,5 +114,6 @@ export async function changePassword(_prev: PasswordState, formData: FormData): 
   // Sign out everywhere else, then keep this browser signed in with a fresh session.
   await revokeUserSessions(current.id);
   await createSession(current.id);
+  await audit(current, "auth.change_password", "User", current.id, `${current.name} changed their own password`);
   return { ok: true };
 }

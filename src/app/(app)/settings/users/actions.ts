@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/auth/constants";
 import { hashPassword } from "@/lib/auth/password";
@@ -34,7 +35,7 @@ async function otherActiveOwners(excludingId: string): Promise<number> {
 }
 
 export async function createUser(formData: FormData): Promise<void> {
-  await requireOwner();
+  const me = await requireOwner();
   const parsed = z
     .object({ name: z.string().trim().min(2, "Enter a name."), email, role: z.enum(roles), password, employeeId: z.string().optional() })
     .safeParse(Object.fromEntries(formData));
@@ -54,7 +55,7 @@ export async function createUser(formData: FormData): Promise<void> {
   if (await db.user.findUnique({ where: { email: parsed.data.email } })) {
     done("error", "A user with that email already exists.");
   }
-  await db.user.create({
+  const created = await db.user.create({
     data: {
       name: parsed.data.name,
       email: parsed.data.email,
@@ -63,6 +64,7 @@ export async function createUser(formData: FormData): Promise<void> {
       passwordHash: await hashPassword(parsed.data.password),
     },
   });
+  await audit(me, "user.create", "User", created.id, `Added user ${created.name} (${created.email}) as ${created.role.toLowerCase().replace("_", " ")}`);
   done("ok", `${parsed.data.name} was added.`);
 }
 
@@ -85,6 +87,7 @@ export async function changeRole(formData: FormData): Promise<void> {
     where: { id: target.id },
     data: { role: parsed.data.role, ...(parsed.data.role !== "DRIVER" ? { employeeId: null } : {}) },
   });
+  await audit(me, "user.role", "User", target.id, `Changed ${target.name} from ${target.role.toLowerCase().replace("_", " ")} to ${parsed.data.role.toLowerCase().replace("_", " ")}`);
   done("ok", `${target.name} is now ${parsed.data.role.toLowerCase().replace("_", " ")}.`);
 }
 
@@ -104,11 +107,12 @@ export async function setActive(formData: FormData): Promise<void> {
   }
   await db.user.update({ where: { id: target.id }, data: { isActive: active } });
   if (!active) await revokeUserSessions(target.id);
+  await audit(me, "user.active", "User", target.id, `${active ? "Re-activated" : "Deactivated"} ${target.name}`);
   done("ok", `${target.name} was ${active ? "re-activated" : "deactivated and signed out"}.`);
 }
 
 export async function resetPassword(formData: FormData): Promise<void> {
-  await requireOwner();
+  const me = await requireOwner();
   const parsed = z.object({ id: z.string(), password }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) done("error", parsed.error.issues[0].message);
 
@@ -116,5 +120,6 @@ export async function resetPassword(formData: FormData): Promise<void> {
   if (!target) done("error", "User not found.");
   await db.user.update({ where: { id: target.id }, data: { passwordHash: await hashPassword(parsed.data.password) } });
   await revokeUserSessions(target.id);
+  await audit(me, "auth.reset_password", "User", target.id, `Set a new password for ${target.name}`);
   done("ok", `New password set for ${target.name}. They were signed out everywhere.`);
 }

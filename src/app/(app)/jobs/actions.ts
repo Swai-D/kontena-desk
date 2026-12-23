@@ -6,6 +6,8 @@ import { can } from "@/lib/auth/permissions";
 import { requireCapability } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { flash } from "@/lib/flash";
+import { audit, jobLabel } from "@/lib/audit";
+import { formatTZS } from "@/lib/format";
 import { deliverTrip, releaseTruck, startTrip } from "@/lib/job-flow";
 import { assignmentProblem, nextJobNumber, parseLocalDate } from "@/lib/jobs";
 import { findRate } from "@/lib/rates";
@@ -96,13 +98,22 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     }
   }
   if (!created) return { error: "Could not number the job. Please try again.", values };
+  await audit(
+    user,
+    d.priceOverride ? "job.price_override" : "job.create",
+    "Job",
+    created.id,
+    d.priceOverride
+      ? `Created ${created.jobNumber} for ${customer.name} with a typed price of ${formatTZS(price)}${rate ? ` (rate card says ${formatTZS(rate.price)})` : " (no rate card entry)"}`
+      : `Created ${created.jobNumber} for ${customer.name} at ${formatTZS(price)}`,
+  );
   flash(`/jobs/${created.id}`, "ok", `${created.jobNumber} was created.`);
 }
 
 const idSchema = z.object({ id: z.string().min(1) });
 
 export async function assignJob(formData: FormData) {
-  await requireCapability("jobs:edit");
+  const me = await requireCapability("jobs:edit");
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
@@ -118,31 +129,34 @@ export async function assignJob(formData: FormData) {
     data: { truckId, driverId, driverTripPay: driver.perTripPay, status: "ASSIGNED" },
   });
   if (res.count === 0) flash(path, "error", "This job can no longer be assigned.");
+  await audit(me, "job.assign", "Job", parsed.data.id, `Assigned ${await jobLabel(parsed.data.id)} to ${driver.fullName}`);
   flash(path, "ok", "Truck and driver assigned.");
 }
 
 export async function startJob(formData: FormData) {
-  await requireCapability("jobs:edit");
+  const me = await requireCapability("jobs:edit");
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
   const problem = await startTrip(parsed.data.id);
   if (problem) flash(path, "error", problem);
+  await audit(me, "job.start", "Job", parsed.data.id, `Started ${await jobLabel(parsed.data.id)}`);
   flash(path, "ok", "Trip started.");
 }
 
 export async function deliverJob(formData: FormData) {
-  await requireCapability("jobs:edit");
+  const me = await requireCapability("jobs:edit");
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
   const problem = await deliverTrip(parsed.data.id);
   if (problem) flash(path, "error", problem);
+  await audit(me, "job.deliver", "Job", parsed.data.id, `Marked ${await jobLabel(parsed.data.id)} delivered`);
   flash(path, "ok", "Marked as delivered.");
 }
 
 export async function cancelJob(formData: FormData) {
-  await requireCapability("jobs:edit");
+  const me = await requireCapability("jobs:edit");
   const parsed = idSchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) flash("/jobs", "error", "Something went wrong.");
   const path = `/jobs/${parsed.data.id}`;
@@ -151,6 +165,7 @@ export async function cancelJob(formData: FormData) {
   const res = await db.job.updateMany({ where: { id: job!.id, status: { in: ["PENDING", "ASSIGNED", "IN_TRANSIT"] } }, data: { status: "CANCELLED" } });
   if (res.count === 0) flash(path, "error", "This job can no longer be cancelled.");
   await releaseTruck(job!.truckId);
+  await audit(me, "job.cancel", "Job", job!.id, `Cancelled ${job!.jobNumber} (was ${job!.status.toLowerCase().replace("_", " ")})`);
   flash(path, "ok", "Job cancelled.");
 }
 
@@ -182,5 +197,8 @@ export async function updateJobDetails(formData: FormData) {
     where: { id: d.id },
     data: { containerNumber: d.containerNumber?.toUpperCase() ?? null, reference: d.reference, notes: d.notes, extraCharges: extra },
   });
+  if (extra !== job!.extraCharges) {
+    await audit(user, "job.extra_charges", "Job", job!.id, `Changed extra charges on ${job!.jobNumber} from ${formatTZS(job!.extraCharges)} to ${formatTZS(extra)}`);
+  }
   flash(path, "ok", "Details saved.");
 }

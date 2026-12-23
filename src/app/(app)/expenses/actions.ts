@@ -1,8 +1,10 @@
 "use server";
 
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { enumLabel, formatTZS } from "@/lib/format";
 import { flash } from "@/lib/flash";
 import { parseLocalDate, todayInputValue } from "@/lib/jobs";
 import { optionalText, tzsAmount } from "@/lib/validation";
@@ -34,7 +36,7 @@ const schema = z.object({
 });
 
 export async function addExpense(_prev: ExpenseFormState, formData: FormData): Promise<ExpenseFormState> {
-  await requireCapability("expenses:edit");
+  const me = await requireCapability("expenses:edit");
   const values = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const parsed = schema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
@@ -48,8 +50,8 @@ export async function addExpense(_prev: ExpenseFormState, formData: FormData): P
   if (d.truckId && !truck) return { error: "Truck not found.", values };
   if (d.employeeId && !(await db.employee.findUnique({ where: { id: d.employeeId } }))) return { error: "Employee not found.", values };
 
-  await db.$transaction(async (tx) => {
-    await tx.expense.create({
+  const expenseId = await db.$transaction(async (tx) => {
+    const created = await tx.expense.create({
       data: {
         category: d.category, amount: d.amount, date: parseLocalDate(d.date)!, paymentMethod: d.paymentMethod,
         truckId: d.truckId || null, employeeId: d.employeeId || null, description: d.description, receiptRef: d.receiptRef,
@@ -59,15 +61,21 @@ export async function addExpense(_prev: ExpenseFormState, formData: FormData): P
     if (truck && d.odometerKm && d.odometerKm > truck.odometerKm) {
       await tx.truck.update({ where: { id: truck.id }, data: { odometerKm: d.odometerKm } });
     }
+    return created.id;
   });
+  await audit(me, "expense.create", "Expense", expenseId, `Recorded ${enumLabel(d.category)} expense of ${formatTZS(d.amount)}${truck ? ` for ${truck.plateNumber}` : ""}`);
   flash("/expenses", "ok", "Expense recorded.");
 }
 
 export async function deleteExpense(formData: FormData) {
-  await requireCapability("expenses:delete");
+  const me = await requireCapability("expenses:delete");
   const id = String(formData.get("id") ?? "");
   const linked = await db.expense.findFirst({ where: { id, payrollEntryId: { not: null } } });
   if (linked) flash("/expenses", "error", "This is a salary payment. Undo it in Payroll instead.");
+  const before = await db.expense.findUnique({ where: { id } });
   const res = await db.expense.deleteMany({ where: { id } });
+  if (res.count && before) {
+    await audit(me, "expense.delete", "Expense", id, `Deleted ${enumLabel(before.category)} expense of ${formatTZS(before.amount)} dated ${before.date.toISOString().slice(0, 10)}${before.description ? ` (${before.description})` : ""}`);
+  }
   flash("/expenses", res.count ? "ok" : "error", res.count ? "Expense deleted." : "Expense not found.");
 }

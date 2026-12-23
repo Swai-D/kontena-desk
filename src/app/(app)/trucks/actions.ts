@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { requireCapability } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { flash } from "@/lib/flash";
 import { parseLocalDate } from "@/lib/jobs";
@@ -30,7 +31,7 @@ const truckSchema = z.object({
 });
 
 export async function saveTruck(_prev: TruckFormState, formData: FormData): Promise<TruckFormState> {
-  await requireCapability("trucks:edit");
+  const me = await requireCapability("trucks:edit");
   const values = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const parsed = truckSchema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
@@ -45,14 +46,16 @@ export async function saveTruck(_prev: TruckFormState, formData: FormData): Prom
   if (id) {
     if (!(await db.truck.findUnique({ where: { id } }))) return { error: "Truck not found.", values };
     await db.truck.update({ where: { id }, data });
+    await audit(me, "truck.edit", "Truck", id, `Edited truck ${d.plateNumber}`);
     flash(`/trucks/${id}`, "ok", "Truck updated.");
   }
   const t = await db.truck.create({ data });
+  await audit(me, "truck.create", "Truck", t.id, `Added truck ${t.plateNumber}`);
   flash(`/trucks/${t.id}`, "ok", `${t.plateNumber} was added.`);
 }
 
 export async function setTruckStatus(formData: FormData) {
-  await requireCapability("trucks:edit");
+  const me = await requireCapability("trucks:edit");
   const id = String(formData.get("id") ?? "");
   const status = z.enum(["AVAILABLE", "MAINTENANCE", "INACTIVE"]).safeParse(formData.get("status"));
   const path = `/trucks/${id}`;
@@ -62,6 +65,7 @@ export async function setTruckStatus(formData: FormData) {
   const onTrip = await db.job.count({ where: { truckId: id, status: "IN_TRANSIT" } });
   if (onTrip > 0) flash(path, "error", "This truck is on a trip. Deliver or cancel the job first.");
   await db.truck.update({ where: { id }, data: { status: status.data } });
+  await audit(me, "truck.status", "Truck", id, `Changed ${truck.plateNumber} from ${truck.status.toLowerCase()} to ${status.data.toLowerCase()}`);
   flash(path, "ok", "Status updated.");
 }
 
@@ -93,8 +97,11 @@ export async function addDocument(formData: FormData) {
 }
 
 export async function deleteDocument(formData: FormData) {
-  await requireCapability("maintenance:edit");
+  const me = await requireCapability("maintenance:edit");
   const back = safeReturn(formData.get("returnTo"), "/trucks");
-  const res = await db.truckDocument.deleteMany({ where: { id: String(formData.get("id") ?? "") } });
+  const docId = String(formData.get("id") ?? "");
+  const doc = await db.truckDocument.findUnique({ where: { id: docId }, include: { truck: { select: { plateNumber: true } } } });
+  const res = await db.truckDocument.deleteMany({ where: { id: docId } });
+  if (res.count && doc) await audit(me, "truck.document_delete", "TruckDocument", docId, `Removed ${doc.type.replace("_", " ").toLowerCase()} document from ${doc.truck.plateNumber}`);
   flash(back, res.count ? "ok" : "error", res.count ? "Document removed." : "Document not found.");
 }
