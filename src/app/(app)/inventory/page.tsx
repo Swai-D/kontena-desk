@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -41,9 +43,9 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       />
       <FlashMessage ok={sp.ok} error={sp.error} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Items</div><div className="text-lg text-title font-semibold">{all.filter((i) => i.isActive).length}</div></div>
-        <div className={card}><div className="text-xs text-default">Stock value</div><div className="text-lg text-title font-semibold">{formatTZS(value)}</div></div>
-        <div className={card}><div className="text-xs text-default">Low or out of stock</div><div className="text-lg font-semibold" style={{ color: lowCount ? "var(--bs-danger, #dc2626)" : undefined }}>{lowCount}</div></div>
+        <Metric label="Items" value={<>{all.filter((i) => i.isActive).length}</>} icon="cube" tone="primary" />
+        <Metric label="Stock value" value={<>{formatTZS(value)}</>} icon="money" tone="success" />
+        <Metric label="Low or out of stock" value={<>{lowCount}</>} icon="warning-circle" tone="danger" alert={Boolean(lowCount)} />
       </div>
       <div className={card}>
         <form className="flex flex-wrap items-center gap-2 mb-3">
@@ -57,7 +59,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
           <button type="submit" className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">Filter</button>
           {q || category || sp.low || sp.inactive ? <Link href="/inventory" className="text-xs text-default">Clear</Link> : null}
         </form>
-        {items.length === 0 ? <p className="text-xs text-default mb-0">{q || category || sp.low ? "No items match that filter." : "No stock items yet."}</p> : (
+        {items.length === 0 ? <EmptyState icon="cube">{q || category || sp.low ? "No items match that filter." : "No stock items yet."}</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Item</th><th className={th}>Category</th><th className={th}>On hand</th><th className={th}>Reorder at</th><th className={th}>Unit cost</th><th className={th}>Value</th><th className={th}>Status</th></tr></thead>
             <tbody>{items.map((i) => (

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { TruckArt } from "@/components/fleet/truck/TruckArt";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge, type Tone } from "@/components/ui/StatusBadge";
@@ -12,7 +14,6 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Trucks" };
 
 const statusTone: Record<string, Tone> = { AVAILABLE: "success", ON_JOB: "warning", MAINTENANCE: "danger", INACTIVE: "gray" };
-const th = "text-left py-2 px-2 font-semibold text-gray-900";
 
 export default async function TrucksPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const user = await requireAccess("/trucks");
@@ -40,57 +41,46 @@ export default async function TrucksPage({ searchParams }: { searchParams: Promi
         }
       />
       <FlashMessage ok={ok} error={error} />
-      <div className="bg-white border border-border-color rounded-md p-4">
-        {trucks.length === 0 ? (
-          <p className="text-xs text-default mb-0">No trucks yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-default border-b border-border-color">
-                  <th className={th}>Truck</th>
-                  <th className={th}>Status</th>
-                  <th className={th}>Odometer</th>
-                  <th className={th}>Now</th>
-                  <th className={th}>Paperwork</th>
-                  <th className={th}>Next service</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trucks.map((t) => {
-                  const expired = t.documents.filter((d) => daysUntil(d.expiresAt) < 0).length;
-                  const soon = t.documents.filter((d) => { const n = daysUntil(d.expiresAt); return n >= 0 && n <= DUE_SOON_DAYS; }).length;
-                  const next = t.services.filter((s) => s.dueDate).sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())[0];
-                  const nextState = next ? dueState(next.dueDate) : null;
-                  const trip = t.jobs[0];
-                  return (
-                    <tr key={t.id} className="border-b border-border-color last:border-0 align-top">
-                      <td className="py-2.5 px-2 text-xs">
-                        <Link href={`/trucks/${t.id}`} className="font-semibold text-primary">{t.plateNumber}</Link>
-                        <br />
-                        <span className="text-default">{[t.make, t.model, t.year].filter(Boolean).join(" ") || "—"}</span>
-                      </td>
-                      <td className="py-2.5 px-2"><StatusBadge tone={statusTone[t.status]}>{enumLabel(t.status)}</StatusBadge></td>
-                      <td className="py-2.5 px-2 text-xs text-default">{t.odometerKm.toLocaleString("en-US")} km</td>
-                      <td className="py-2.5 px-2 text-xs text-default">
-                        {trip ? <>{trip.jobNumber}<br />{trip.driver?.fullName} → {trip.dropoff.name}</> : "—"}
-                      </td>
-                      <td className="py-2.5 px-2">
-                        {expired ? <StatusBadge tone="danger">{expired} expired</StatusBadge> : null}{" "}
-                        {soon ? <StatusBadge tone="warning">{soon} expiring soon</StatusBadge> : null}
-                        {!expired && !soon ? <StatusBadge tone={t.documents.length ? "success" : "gray"}>{t.documents.length ? "All valid" : "None recorded"}</StatusBadge> : null}
-                      </td>
-                      <td className="py-2.5 px-2 text-xs">
-                        {next && nextState ? <><span className="text-title">{next.title}</span><br /><StatusBadge tone={nextState.tone}>{nextState.label}</StatusBadge></> : <span className="text-default">Nothing scheduled</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {trucks.length === 0 ? (
+        <div className="bg-white border border-border-color rounded-md p-4">
+          <EmptyState icon="truck">No trucks yet.</EmptyState>
+        </div>
+      ) : (
+        <div className="kd-fleet">
+          {trucks.map((t) => {
+            const expired = t.documents.filter((d) => daysUntil(d.expiresAt) < 0).length;
+            const soon = t.documents.filter((d) => { const n = daysUntil(d.expiresAt); return n >= 0 && n <= DUE_SOON_DAYS; }).length;
+            const next = t.services.filter((s) => s.dueDate).sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())[0];
+            const nextState = next ? dueState(next.dueDate) : null;
+            const trip = t.jobs[0];
+            return (
+              <Link key={t.id} href={`/trucks/${t.id}`} className="bg-white border border-border-color rounded-md p-4 kd-truck">
+                <span className="flex items-start justify-between gap-2">
+                  <span>
+                    <span className="block text-lg font-bold text-gray-900">{t.plateNumber}</span>
+                    <span className="block text-xs text-default">{[t.make, t.model, t.year].filter(Boolean).join(" ") || "—"}</span>
+                  </span>
+                  <StatusBadge tone={statusTone[t.status]}>{enumLabel(t.status)}</StatusBadge>
+                </span>
+                <TruckArt />
+                <dl>
+                  <div><dt>Odometer</dt><dd>{t.odometerKm.toLocaleString("en-US")} km</dd></div>
+                  <div><dt>Now</dt><dd>{trip ? `${trip.driver?.fullName ?? trip.jobNumber} → ${trip.dropoff.name}` : "Not on a trip"}</dd></div>
+                  <div>
+                    <dt>Paperwork</dt>
+                    <dd>
+                      {expired ? <StatusBadge tone="danger">{expired} expired</StatusBadge> : null}{" "}
+                      {soon ? <StatusBadge tone="warning">{soon} expiring soon</StatusBadge> : null}
+                      {!expired && !soon ? <StatusBadge tone={t.documents.length ? "success" : "gray"}>{t.documents.length ? "All valid" : "None recorded"}</StatusBadge> : null}
+                    </dd>
+                  </div>
+                  <div><dt>Next service</dt><dd>{next && nextState ? <>{next.title} <StatusBadge tone={nextState.tone}>{nextState.label}</StatusBadge></> : "Nothing scheduled"}</dd></div>
+                </dl>
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

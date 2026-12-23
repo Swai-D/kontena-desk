@@ -1,3 +1,4 @@
+import { RevenueChart } from "@/components/dashboard/RevenueChart";
 import { Empty, Kpi, RangeFilter, card, td, th } from "@/components/reports/parts";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { requireAccess } from "@/lib/auth/session";
@@ -24,6 +25,18 @@ export default async function CashFlow({ searchParams }: { searchParams: Promise
         <Kpi label="Money out (expenses and salaries)" value={formatTZS(d.totalOut)} />
         <Kpi label="Net" value={formatTZS(d.totalIn - d.totalOut)} />
       </div>
+      {d.list.length > 0 ? (
+        <div className={`${card} mb-4`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg text-title mb-0">Money in and out by month</h2>
+            <p className="text-xs text-default mb-0 flex gap-3">
+              <span><i className="ph-fill ph-circle text-success" /> Money in</span>
+              <span><i className="ph-fill ph-circle text-orange" /> Money out</span>
+            </p>
+          </div>
+          <RevenueChart labels={d.list.map((m) => m.month)} revenue={d.list.map((m) => m.in)} expenses={d.list.map((m) => m.out)} names={["Money in", "Money out"]} height={280} />
+        </div>
+      ) : null}
       <div className={card}>
         {d.list.length === 0 ? <Empty>No money moved in this period.</Empty> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">

@@ -145,7 +145,9 @@ export function ServiceTable({ rows, canEdit, returnTo, showTruck }: { rows: Ser
                 {canEdit ? (
                   <td className="py-2.5 px-2">
                     {s.doneAt ? null : (
-                      <div className="flex flex-col gap-2">
+                      <details className="kd-done">
+                        <summary className={btn}>Update</summary>
+                        <div className="flex flex-col gap-2">
                         <form action={completeService} className="flex flex-wrap items-end gap-2">
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="returnTo" value={returnTo} />
@@ -159,7 +161,8 @@ export function ServiceTable({ rows, canEdit, returnTo, showTruck }: { rows: Ser
                           <input type="hidden" name="returnTo" value={returnTo} />
                           <ConfirmButton title="Remove this record?" message="This cannot be undone here." className="text-xs text-danger bg-transparent border-0 p-0 cursor-pointer">Remove</ConfirmButton>
                         </form>
-                      </div>
+                        </div>
+                      </details>
                     )}
                   </td>
                 ) : null}

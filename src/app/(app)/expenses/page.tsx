@@ -1,3 +1,6 @@
+import { AddPanel } from "@/components/ui/AddPanel";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { ExpenseForm } from "@/components/fleet/ExpenseForm";
@@ -59,11 +62,11 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Expenses" subtitle="Fuel, repairs, tolls and everything else you pay for" />
       <FlashMessage ok={sp.ok} error={sp.error} />
-      {canAdd ? <ExpenseForm trucks={trucks.map((x) => ({ id: x.id, name: x.plateNumber }))} employees={employees.map((x) => ({ id: x.id, name: x.fullName }))} today={today} /> : null}
+      {canAdd ? <AddPanel title="Record an expense" hint="Fuel, repairs, tolls and other costs"><ExpenseForm trucks={trucks.map((x) => ({ id: x.id, name: x.plateNumber }))} employees={employees.map((x) => ({ id: x.id, name: x.fullName }))} today={today} /></AddPanel> : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Total in this period</div><div className="text-lg text-title font-semibold">{formatTZS(sum._sum.amount ?? 0)}</div></div>
-        <div className={card}><div className="text-xs text-default">Fuel</div><div className="text-lg text-title font-semibold">{formatTZS(fuel._sum.amount ?? 0)}</div><div className="text-xs text-default">{litres ? `${litres.toLocaleString("en-US", { maximumFractionDigits: 1 })} L · avg ${formatTZS((fuel._sum.amount ?? 0) / litres)} per litre` : "No litres recorded"}</div></div>
+        <Metric label="Total in this period" value={<>{formatTZS(sum._sum.amount ?? 0)}</>} icon="money" tone="primary" />
+        <Metric label="Fuel" value={<>{formatTZS(fuel._sum.amount ?? 0)}</>} sub={<>{litres ? `${litres.toLocaleString("en-US", { maximumFractionDigits: 1 })} L · avg ${formatTZS((fuel._sum.amount ?? 0) / litres)} per litre` : "No litres recorded"}</>} icon="gas-pump" tone="orange" />
         <div className={card}><div className="text-xs text-default mb-1">By category</div>{byCat.length === 0 ? <span className="text-xs text-default">Nothing recorded.</span> : byCat.slice(0, 4).map((c) => <div key={c.category} className="text-xs text-title flex justify-between"><span>{enumLabel(c.category)}</span><span>{formatTZS(c._sum.amount ?? 0)}</span></div>)}</div>
       </div>
 
@@ -82,7 +85,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">Filter</button>
           <Link href="/expenses" className="text-xs text-default">This month</Link>
         </form>
-        {rows.length === 0 ? <p className="text-xs text-default mb-0">No expenses in this period.</p> : (
+        {rows.length === 0 ? <EmptyState icon="gas-pump">No expenses in this period.</EmptyState> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Date</th><th className={th}>Category</th><th className={th}>Details</th><th className={th}>Truck</th><th className={th}>Amount</th>{canDelete ? <th className={th}>Actions</th> : null}</tr></thead>

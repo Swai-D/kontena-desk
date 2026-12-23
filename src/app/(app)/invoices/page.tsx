@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -53,8 +55,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       />
       <FlashMessage ok={sp.ok} error={sp.error} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Outstanding (sent and part-paid)</div><div className="text-lg text-title font-semibold">{formatTZS(outstanding)}</div></div>
-        <div className={card}><div className="text-xs text-default">Of which overdue</div><div className="text-lg font-semibold" style={{ color: overdue ? "var(--bs-danger, #dc2626)" : undefined }}>{formatTZS(overdue)}</div></div>
+        <Metric label="Outstanding (sent and part-paid)" value={<>{formatTZS(outstanding)}</>} icon="hourglass" tone="warning" />
+        <Metric label="Of which overdue" value={<>{formatTZS(overdue)}</>} icon="warning-circle" tone="danger" alert={Boolean(overdue)} />
       </div>
       <div className={card}>
         <form className="flex flex-wrap items-center gap-2 mb-3">
@@ -69,7 +71,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">Filter</button>
           {status || customerId ? <Link href="/invoices" className="text-xs text-default">Clear</Link> : null}
         </form>
-        {rows.length === 0 ? <p className="text-xs text-default mb-0">{status || customerId ? "No invoices match that filter." : "No invoices yet."}</p> : (
+        {rows.length === 0 ? <EmptyState icon="receipt">{status || customerId ? "No invoices match that filter." : "No invoices yet."}</EmptyState> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Invoice</th><th className={th}>Customer</th><th className={th}>Issued</th><th className={th}>Due</th><th className={th}>Total</th><th className={th}>Balance</th><th className={th}>Status</th></tr></thead>

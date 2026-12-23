@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
-import { addDays, startOfDay, endOfDay, startOfMonth } from "@/lib/format";
+import { getAlerts, type Alert } from "@/lib/queries/alerts";
+import type { UserRole } from "@/generated/prisma/client";
+import { startOfDay, endOfDay, startOfMonth } from "@/lib/format";
 import { parseDayOnly, todayInputValue } from "@/lib/jobs";
 
 export type DashboardData = {
@@ -24,14 +26,6 @@ export type FleetTruck = {
   job: { jobNumber: string; status: "ASSIGNED" | "IN_TRANSIT"; route: string; driver: string | null } | null;
 };
 
-export type Alert = {
-  kind: "document" | "service" | "stock" | "licence";
-  severity: "danger" | "warning";
-  title: string;
-  detail: string;
-  date?: Date | null;
-};
-
 export type RecentJob = {
   id: string;
   jobNumber: string;
@@ -48,15 +42,12 @@ export type RecentJob = {
 
 const MONTHS_IN_CHART = 6;
 
-export async function getDashboardData(): Promise<DashboardData> {
+export async function getDashboardData(role: UserRole): Promise<DashboardData> {
   const now = new Date();
   const dayStart = startOfDay(now);
   const dayEnd = endOfDay(now);
   const monthStart = startOfMonth(now);
   const chartStart = new Date(now.getFullYear(), now.getMonth() - (MONTHS_IN_CHART - 1), 1);
-  const soon = addDays(now, 30);
-  const serviceSoon = addDays(now, 14);
-
   const [
     todayJobs,
     trucks,
@@ -66,10 +57,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     openInvoices,
     chartJobs,
     chartExpenses,
-    expiringDocs,
-    expiringLicences,
-    dueServices,
-    stockItems,
+    alerts,
     recent,
     fleetTrucks,
     monthFuel,
@@ -97,28 +85,8 @@ export async function getDashboardData(): Promise<DashboardData> {
       select: { price: true, extraCharges: true, deliveredAt: true },
     }),
     db.expense.findMany({ where: { date: { gte: chartStart } }, select: { amount: true, date: true } }),
-    db.truckDocument.findMany({
-      where: { expiresAt: { lte: soon } },
-      include: { truck: { select: { plateNumber: true } } },
-      orderBy: { expiresAt: "asc" },
-      take: 10,
-    }),
-    db.employee.findMany({
-      where: { status: "ACTIVE", role: "DRIVER", licenceExpiry: { lte: soon } },
-      select: { fullName: true, licenceExpiry: true },
-      orderBy: { licenceExpiry: "asc" },
-      take: 10,
-    }),
-    db.serviceRecord.findMany({
-      where: { doneAt: null, dueDate: { lte: serviceSoon } },
-      include: { truck: { select: { plateNumber: true } } },
-      orderBy: { dueDate: "asc" },
-      take: 10,
-    }),
-    db.inventoryItem.findMany({
-      where: { isActive: true },
-      select: { name: true, quantity: true, reorderLevel: true, unit: true },
-    }),
+    // The same alerts as the top-bar bell, so the two counts always agree.
+    getAlerts(role),
     db.job.findMany({
       orderBy: { scheduledAt: "desc" },
       take: 8,
@@ -231,38 +199,6 @@ export async function getDashboardData(): Promise<DashboardData> {
     const b = bucket(e.date);
     if (b >= 0 && b < MONTHS_IN_CHART) expensesByMonth[b] += e.amount;
   }
-
-  const alerts: Alert[] = [
-    ...expiringDocs.map<Alert>((d) => ({
-      kind: "document",
-      severity: d.expiresAt < dayStart ? "danger" : "warning",
-      title: `${d.truck.plateNumber}: ${d.type.replace(/_/g, " ").toLowerCase()}`,
-      detail: d.expiresAt < dayStart ? "Expired" : "Expiring soon",
-      date: d.expiresAt,
-    })),
-    ...expiringLicences.map<Alert>((e) => ({
-      kind: "licence",
-      severity: e.licenceExpiry && e.licenceExpiry < dayStart ? "danger" : "warning",
-      title: `${e.fullName}: driving licence`,
-      detail: e.licenceExpiry && e.licenceExpiry < dayStart ? "Expired" : "Expiring soon",
-      date: e.licenceExpiry,
-    })),
-    ...dueServices.map<Alert>((s) => ({
-      kind: "service",
-      severity: s.dueDate && s.dueDate < dayStart ? "danger" : "warning",
-      title: `${s.truck.plateNumber}: ${s.title}`,
-      detail: s.dueDate && s.dueDate < dayStart ? "Overdue" : "Service due",
-      date: s.dueDate,
-    })),
-    ...stockItems
-      .filter((i) => i.reorderLevel > 0 && i.quantity <= i.reorderLevel)
-      .map<Alert>((i) => ({
-        kind: "stock",
-        severity: i.quantity === 0 ? "danger" : "warning",
-        title: i.name,
-        detail: `${i.quantity} ${i.unit} left (reorder at ${i.reorderLevel})`,
-      })),
-  ];
 
   return {
     today: {

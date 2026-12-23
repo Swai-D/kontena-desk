@@ -10,10 +10,11 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  if ((await requireUser()).role === "DRIVER") redirect("/driver");
+  const user = await requireUser();
+  if (user.role === "DRIVER") redirect("/driver");
   let data;
   try {
-    data = await getDashboardData();
+    data = await getDashboardData(user.role);
   } catch (error) {
     console.error("Dashboard query failed:", error);
     return (
@@ -29,7 +30,6 @@ export default async function DashboardPage() {
       </>
     );
   }
-  const user = await requireUser();
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Dar_es_Salaam" }).format(new Date()));
   const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   return <DashboardView data={data} greeting={`Good ${part}, ${user.name.split(" ")[0]} 👋`} />;

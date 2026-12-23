@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type ApexCharts from "apexcharts";
 
-type Props = { labels: string[]; revenue: number[]; expenses: number[] };
+type Props = { labels: string[]; revenue: number[]; expenses: number[]; names?: [string, string]; height?: number };
 
 function cssColor(name: string, fallback: string): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -13,7 +13,9 @@ function cssColor(name: string, fallback: string): string {
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 0 });
 
-export function RevenueChart({ labels, revenue, expenses }: Props) {
+export function RevenueChart({ labels, revenue, expenses, names, height = 400 }: Props) {
+  const first = names?.[0] ?? "Revenue";
+  const second = names?.[1] ?? "Expenses";
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -25,10 +27,10 @@ export function RevenueChart({ labels, revenue, expenses }: Props) {
       if (cancelled || !ref.current) return;
       chart?.destroy();
       chart = new Apex(ref.current, {
-        chart: { type: "bar", height: 400, toolbar: { show: false }, fontFamily: "inherit", background: "transparent" },
+        chart: { type: "bar", height, toolbar: { show: false }, fontFamily: "inherit", background: "transparent" },
         series: [
-          { name: "Revenue", data: revenue },
-          { name: "Expenses", data: expenses },
+          { name: first, data: revenue },
+          { name: second, data: expenses },
         ],
         colors: [cssColor("--color-success", "#16a34a"), cssColor("--color-orange", "#f97316")],
         plotOptions: { bar: { columnWidth: "45%", borderRadius: 3 } },
@@ -75,7 +77,7 @@ export function RevenueChart({ labels, revenue, expenses }: Props) {
       observer.disconnect();
       chart?.destroy();
     };
-  }, [labels, revenue, expenses]);
+  }, [labels, revenue, expenses, first, second, height]);
 
   return <div ref={ref} />;
 }

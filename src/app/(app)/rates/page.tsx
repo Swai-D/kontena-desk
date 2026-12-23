@@ -1,3 +1,5 @@
+import { AddPanel } from "@/components/ui/AddPanel";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -99,8 +101,8 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
       </div>
 
       {canEdit ? (
-        <div className="bg-white border border-border-color rounded-md p-4 mb-3">
-          <h2 className="text-lg text-title mb-3">Add rates</h2>
+        <AddPanel title="Add rates" hint="Set the 20ft and 40ft price for a route">
+          <div>
           <form action={addRates} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
             <select name="fromId" required defaultValue="" aria-label="From" className={inputClass}>
               <option value="" disabled>
@@ -139,12 +141,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
           <p className="text-[11px] text-default mt-2 mb-0">
             A customer-specific rate overrides the standard rate for that customer only. Leave a price blank to skip that size.
           </p>
-        </div>
+          </div>
+        </AddPanel>
       ) : null}
 
       <div className="bg-white border border-border-color rounded-md p-4">
         {rates.length === 0 ? (
-          <p className="text-xs text-default mb-0">No rates yet.</p>
+          <EmptyState icon="path">No rates yet.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

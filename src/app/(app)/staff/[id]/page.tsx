@@ -1,3 +1,4 @@
+import { Metric } from "@/components/ui/Metric";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StaffForm } from "@/components/fleet/StaffForm";
@@ -40,8 +41,8 @@ export default async function StaffMemberPage({ params, searchParams }: { params
       />
       <FlashMessage ok={ok} error={error} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Salary / month</div><div className="text-lg text-title font-semibold">{formatTZS(p.baseSalary)}</div></div>
-        <div className={card}><div className="text-xs text-default">Trips delivered this month</div><div className="text-lg text-title font-semibold">{trips._count} · {formatTZS(tripPay)}</div></div>
+        <Metric label="Salary / month" value={<>{formatTZS(p.baseSalary)}</>} icon="wallet" tone="primary" />
+        <Metric label="Trips delivered this month" value={<>{trips._count} · {formatTZS(tripPay)}</>} icon="path" tone="success" />
         <div className={card}><div className="text-xs text-default">Attendance this month</div><div className="text-sm text-title">{days("PRESENT")} present · {days("ABSENT")} absent · {days("LEAVE")} leave · {days("OFF_DAY")} off</div></div>
       </div>
       <div className="flex flex-col gap-4">

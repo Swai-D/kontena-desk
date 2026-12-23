@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import Link from "next/link";
 import { inputClass } from "@/components/ui/FormFields";
 
@@ -31,16 +33,7 @@ export function DayPicker({ base, day, today, prev, next }: { base: string; day:
 }
 
 export function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className={card}>
-      <div className="size-9 bg-primary rounded-md flex items-center justify-center mb-3">
-        <i className="ph-duotone ph-chart-bar text-xl text-white" />
-      </div>
-      <div className="text-xs text-default mb-1">{label}</div>
-      <div className="text-2xl max-lg:text-lg text-gray-900 font-bold break-words">{value}</div>
-      {sub ? <div className="text-xs text-default">{sub}</div> : null}
-    </div>
-  );
+  return <Metric label={label} value={value} sub={sub} icon="chart-bar" />;
 }
 
 /** A table cell value with a thin bar showing its share of the total. */
@@ -57,5 +50,5 @@ export function Share({ value, total }: { value: number; total: number }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-default mb-0">{children}</p>;
+  return <EmptyState>{children}</EmptyState>;
 }

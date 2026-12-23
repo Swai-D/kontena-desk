@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
+import { TableLabels } from "./TableLabels";
 import { Topbar } from "./Topbar";
 import type { NavSection } from "@/lib/nav";
 
@@ -44,6 +45,7 @@ export function AppShell({
         className={`sidebar-overlay${mobileOpen ? " opened" : ""}`}
         onClick={() => setMobileOpen(false)}
       />
+      <TableLabels />
       <div className="page-wrapper">
         <main>
           <div className="p-3 lg:py-6 lg:px-0">{children}</div>
