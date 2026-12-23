@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { requireCapability } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { flash } from "@/lib/flash";
 import { parseLocalDate, todayInputValue } from "@/lib/jobs";
 import { optionalText } from "@/lib/validation";
@@ -30,7 +32,7 @@ const itemSchema = z.object({
 });
 
 export async function saveItem(_prev: ItemFormState, formData: FormData): Promise<ItemFormState> {
-  await requireCapability("inventory:edit");
+  const me = await requireCapability("inventory:edit");
   const values = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const parsed = itemSchema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
@@ -44,8 +46,10 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
   }
   const data = { name: d.name, sku: d.sku, category: d.category, unit: d.unit, reorderLevel: d.reorderLevel, unitCost: d.unitCost, location: d.location };
   if (id) {
-    if (!(await db.inventoryItem.findUnique({ where: { id } }))) return { error: "Item not found.", values };
+    const before = await db.inventoryItem.findUnique({ where: { id } });
+    if (!before) return { error: "Item not found.", values };
     await db.inventoryItem.update({ where: { id }, data });
+    await audit(me, "inventory.item", "InventoryItem", id, `Edited item ${d.name}${before.unitCost !== d.unitCost ? ` (unit cost ${formatTZS(before.unitCost)} → ${formatTZS(d.unitCost)})` : ""}`);
     flash(`/inventory/${id}`, "ok", "Item updated.");
   }
   const item = await db.$transaction(async (tx) => {
@@ -55,6 +59,7 @@ export async function saveItem(_prev: ItemFormState, formData: FormData): Promis
     }
     return created;
   });
+  await audit(me, "inventory.item", "InventoryItem", item.id, `Added item ${item.name} with ${d.openingQuantity} ${item.unit} in stock`);
   flash(`/inventory/${item.id}`, "ok", `${item.name} was added.`);
 }
 
@@ -79,7 +84,7 @@ const moveSchema = z.object({
 });
 
 export async function moveStock(formData: FormData) {
-  await requireCapability("inventory:edit");
+  const me = await requireCapability("inventory:edit");
   const id = String(formData.get("itemId") ?? "");
   const path = `/inventory/${id}`;
   const parsed = moveSchema.safeParse(Object.fromEntries(formData));
@@ -118,5 +123,10 @@ export async function moveStock(formData: FormData) {
     }
     return null;
   });
+  if (!err) {
+    const item = await db.inventoryItem.findUnique({ where: { id: d.itemId }, select: { name: true, unit: true } });
+    const what = d.type === "IN" ? "Received" : d.type === "OUT" ? "Issued" : "Adjusted by";
+    await audit(me, "inventory.stock", "InventoryItem", d.itemId, `${what} ${Math.abs(qty)} ${item?.unit ?? ""} of ${item?.name ?? "an item"}${d.type === "ADJUSTMENT" && qty < 0 ? " (reduced)" : ""}${d.notes ? ` — ${d.notes}` : ""}`.replace(/\s+/g, " "));
+  }
   flash(path, err ? "error" : "ok", err ?? (d.type === "IN" ? "Stock received." : d.type === "OUT" ? "Stock issued." : "Stock adjusted."));
 }

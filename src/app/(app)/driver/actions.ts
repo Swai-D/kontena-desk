@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { audit, jobLabel } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
 import { flash } from "@/lib/flash";
@@ -16,7 +17,7 @@ async function requireDriver() {
   // A driver who has left the company can no longer act, even with a valid login.
   const driver = await db.employee.findUnique({ where: { id: user.employeeId }, select: { status: true } });
   if (driver?.status !== "ACTIVE") redirect("/forbidden");
-  return user.employeeId;
+  return { employeeId: user.employeeId, user };
 }
 
 const idOf = (formData: FormData) => {
@@ -26,15 +27,19 @@ const idOf = (formData: FormData) => {
 };
 
 export async function startMyTrip(formData: FormData) {
-  const driverId = await requireDriver();
-  const problem = await startTrip(idOf(formData), driverId);
+  const { employeeId, user } = await requireDriver();
+  const id = idOf(formData);
+  const problem = await startTrip(id, employeeId);
   if (problem) flash(PAGE, "error", problem);
+  await audit(user, "job.start", "Job", id, `Driver started ${await jobLabel(id)}`);
   flash(PAGE, "ok", "Trip started. Drive safe!");
 }
 
 export async function deliverMyTrip(formData: FormData) {
-  const driverId = await requireDriver();
-  const problem = await deliverTrip(idOf(formData), driverId);
+  const { employeeId, user } = await requireDriver();
+  const id = idOf(formData);
+  const problem = await deliverTrip(id, employeeId);
   if (problem) flash(PAGE, "error", problem);
+  await audit(user, "job.deliver", "Job", id, `Driver marked ${await jobLabel(id)} delivered`);
   flash(PAGE, "ok", "Marked as delivered. Thank you!");
 }

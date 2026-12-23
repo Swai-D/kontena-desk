@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
+import { audit, invoiceLabel } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { flash } from "@/lib/flash";
 import { nextInvoiceNumber } from "@/lib/invoices";
 import { parseLocalDate, todayInputValue } from "@/lib/jobs";
@@ -19,7 +21,7 @@ const createSchema = z.object({
 });
 
 export async function createInvoice(formData: FormData) {
-  await requireCapability("invoices:edit");
+  const me = await requireCapability("invoices:edit");
   const parsed = createSchema.safeParse(Object.fromEntries(formData));
   const customerId = String(formData.get("customerId") ?? "");
   const back = (msg: string): never => {
@@ -54,20 +56,22 @@ export async function createInvoice(formData: FormData) {
     }
   }
   if (!invoiceId) return back(message || "Could not number the invoice. Try again.");
+  await audit(me, "invoice.create", "Invoice", invoiceId, `Created draft ${await invoiceLabel(invoiceId)} for ${jobIds.length} job${jobIds.length === 1 ? "" : "s"}`);
   flash(`/invoices/${invoiceId}`, "ok", "Invoice created as a draft.");
 }
 
 const idOf = (fd: FormData) => String(fd.get("id") ?? "");
 
 export async function markSent(formData: FormData) {
-  await requireCapability("invoices:edit");
+  const me = await requireCapability("invoices:edit");
   const id = idOf(formData);
   const res = await db.invoice.updateMany({ where: { id, status: "DRAFT" }, data: { status: "SENT" } });
+  if (res.count) await audit(me, "invoice.send", "Invoice", id, `Marked ${await invoiceLabel(id)} as sent`);
   flash(`/invoices/${id}`, res.count ? "ok" : "error", res.count ? "Marked as sent." : "Only a draft can be marked as sent.");
 }
 
 export async function voidInvoice(formData: FormData) {
-  await requireCapability("invoices:edit");
+  const me = await requireCapability("invoices:edit");
   const id = idOf(formData);
   const path = `/invoices/${id}`;
   const err = await db.$transaction(async (tx) => {
@@ -79,6 +83,7 @@ export async function voidInvoice(formData: FormData) {
     await tx.job.updateMany({ where: { invoiceId: id }, data: { invoiceId: null } });
     return null;
   });
+  if (!err) await audit(me, "invoice.void", "Invoice", id, `Voided ${await invoiceLabel(id)}`);
   flash(path, err ? "error" : "ok", err ?? "Invoice voided. Its jobs can be invoiced again.");
 }
 
@@ -91,7 +96,7 @@ const paySchema = z.object({
 });
 
 export async function recordPayment(formData: FormData) {
-  await requireCapability("invoices:edit");
+  const me = await requireCapability("invoices:edit");
   const parsed = paySchema.safeParse(Object.fromEntries(formData));
   const id = idOf(formData);
   const path = `/invoices/${id}`;
@@ -118,6 +123,9 @@ export async function recordPayment(formData: FormData) {
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2034") err = "Another payment was being recorded at the same time. Please try again.";
     else throw e;
+  }
+  if (!err) {
+    await audit(me, "invoice.payment", "Invoice", d.id, `Recorded ${formatTZS(d.amount)} (${d.method.toLowerCase().replace("_", " ")}) on ${await invoiceLabel(d.id)}`);
   }
   flash(path, err ? "error" : "ok", err ?? "Payment recorded.");
 }

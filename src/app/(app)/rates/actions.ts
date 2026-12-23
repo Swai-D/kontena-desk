@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { requireCapability } from "@/lib/auth/session";
 import { flash } from "@/lib/flash";
 import { tzsAmount } from "@/lib/validation";
@@ -27,7 +29,7 @@ function findConflict(r: { fromId: string; toId: string; containerSize: Containe
 const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
 export async function addRates(formData: FormData): Promise<void> {
-  await requireCapability("rates:edit");
+  const me = await requireCapability("rates:edit");
   const parsed = z
     .object({
       fromId: z.string().min(1, "Pick where the container is collected."),
@@ -61,22 +63,24 @@ export async function addRates(formData: FormData): Promise<void> {
     }
   }
   await db.routeRate.createMany({ data: wanted.map((w) => ({ fromId, toId, customerId, ...w })) });
+  await audit(me, "rate.create", "RouteRate", null, `Added ${customerId ? "customer" : "standard"} rate ${from.name} → ${to.name}: ${wanted.map((w) => `${sizeLabel(w.containerSize)} ${formatTZS(w.price)}`).join(", ")}`);
   flash(PAGE, "ok", `Rate added for ${from.name} → ${to.name}.`);
 }
 
 export async function updateRatePrice(formData: FormData): Promise<void> {
-  await requireCapability("rates:edit");
+  const me = await requireCapability("rates:edit");
   const parsed = z.object({ id: z.string(), price: tzsAmount }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) flash(PAGE, "error", parsed.error.issues[0].message);
-  const rate = await db.routeRate.findUnique({ where: { id: parsed.data.id } });
+  const rate = await db.routeRate.findUnique({ where: { id: parsed.data.id }, include: { from: true, to: true } });
   if (!rate) flash(PAGE, "error", "Rate not found.");
   // New jobs use the new price; jobs already created keep the price they were booked at.
   await db.routeRate.update({ where: { id: rate.id }, data: { price: parsed.data.price, effectiveFrom: new Date() } });
+  await audit(me, "rate.price", "RouteRate", rate.id, `Changed rate ${rate.from.name} → ${rate.to.name} (${sizeLabel(rate.containerSize)}) from ${formatTZS(rate.price)} to ${formatTZS(parsed.data.price)}`);
   flash(PAGE, "ok", "Price updated. Existing jobs keep the price they were booked at.");
 }
 
 export async function setRateActive(formData: FormData): Promise<void> {
-  await requireCapability("rates:edit");
+  const me = await requireCapability("rates:edit");
   const parsed = z.object({ id: z.string(), active: z.enum(["true", "false"]) }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) flash(PAGE, "error", "Something went wrong.");
   const rate = await db.routeRate.findUnique({ where: { id: parsed.data.id }, include: { from: true, to: true } });
@@ -86,5 +90,6 @@ export async function setRateActive(formData: FormData): Promise<void> {
     flash(PAGE, "error", "Another active rate already covers this route and size. Deactivate it first.");
   }
   await db.routeRate.update({ where: { id: rate.id }, data: { isActive: active } });
+  await audit(me, "rate.active", "RouteRate", rate.id, `${active ? "Re-activated" : "Deactivated"} rate ${rate.from.name} → ${rate.to.name} (${sizeLabel(rate.containerSize)})`);
   flash(PAGE, "ok", `Rate for ${rate.from.name} → ${rate.to.name} was ${active ? "re-activated" : "deactivated"}.`);
 }

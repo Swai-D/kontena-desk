@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { requireCapability } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { flash } from "@/lib/flash";
 import { safeReturn } from "@/lib/fleet";
 import { parseLocalDate, todayInputValue } from "@/lib/jobs";
@@ -47,7 +49,7 @@ const doneSchema = z.object({
 });
 
 export async function completeService(formData: FormData) {
-  await requireCapability("maintenance:edit");
+  const me = await requireCapability("maintenance:edit");
   const back = safeReturn(formData.get("returnTo"), "/maintenance");
   const parsed = doneSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) flash(back, "error", parsed.error.issues[0].message);
@@ -71,13 +73,17 @@ export async function completeService(formData: FormData) {
       });
     }
   });
+  await audit(me, "maintenance.done", "ServiceRecord", d.id, `Completed service "${record!.title}" on ${record!.truck.plateNumber}${d.cost ? ` for ${formatTZS(d.cost)}` : ""}`);
   flash(back, "ok", d.cost ? "Marked done and the cost recorded as an expense." : "Marked done.");
 }
 
 export async function deleteService(formData: FormData) {
-  await requireCapability("maintenance:edit");
+  const me = await requireCapability("maintenance:edit");
   const back = safeReturn(formData.get("returnTo"), "/maintenance");
+  const svcId = String(formData.get("id") ?? "");
+  const svc = await db.serviceRecord.findUnique({ where: { id: svcId }, include: { truck: { select: { plateNumber: true } } } });
   // Only services not done yet can be removed; finished ones are history (and may have an expense).
   const res = await db.serviceRecord.deleteMany({ where: { id: String(formData.get("id") ?? ""), doneAt: null } });
+  if (res.count && svc) await audit(me, "maintenance.delete", "ServiceRecord", svcId, `Removed scheduled service "${svc.title}" from ${svc.truck.plateNumber}`);
   flash(back, res.count ? "ok" : "error", res.count ? "Scheduled service removed." : "Only scheduled services can be removed.");
 }
