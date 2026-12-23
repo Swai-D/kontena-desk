@@ -10,14 +10,14 @@ import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { daysUntil, enumLabel, formatDate, formatTZS } from "@/lib/format";
 import { effectiveStatus } from "@/lib/invoice-status";
-import { paidByInvoice } from "@/lib/invoices";
+import { creditByInvoice, paidByInvoice } from "@/lib/invoices";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Invoices" };
 
-const statuses = ["DRAFT", "SENT", "PARTIAL", "PAID", "VOID"] as const;
-const tone: Record<string, Tone> = { DRAFT: "gray", SENT: "info", PARTIAL: "warning", PAID: "success", VOID: "gray", OVERDUE: "danger" };
+const statuses = ["DRAFT", "SENT", "PARTIAL", "PAID", "VOID", "CREDITED"] as const;
+const tone: Record<string, Tone> = { DRAFT: "gray", SENT: "info", PARTIAL: "warning", PAID: "success", VOID: "gray", CREDITED: "primary", OVERDUE: "danger" };
 const PAGE_SIZE = 25;
 const th = "text-left py-2 px-2 font-semibold text-gray-900";
 const card = "bg-white border border-border-color rounded-md p-4";
@@ -40,9 +40,11 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     db.customer.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.invoice.findMany({ where: open, select: { id: true, total: true, dueDate: true } }),
   ]);
-  const paid = await paidByInvoice([...rows.map((r) => r.id), ...openInv.map((r) => r.id)]);
-  const outstanding = openInv.reduce((n, i) => n + i.total - (paid.get(i.id) ?? 0), 0);
-  const overdue = openInv.filter((i) => daysUntil(i.dueDate) < 0).reduce((n, i) => n + i.total - (paid.get(i.id) ?? 0), 0);
+  const ids = [...rows.map((r) => r.id), ...openInv.map((r) => r.id)];
+  const [paid, credited] = await Promise.all([paidByInvoice(ids), creditByInvoice(ids)]);
+  const settled = (id: string) => (paid.get(id) ?? 0) + (credited.get(id) ?? 0);
+  const outstanding = openInv.reduce((n, i) => n + i.total - settled(i.id), 0);
+  const overdue = openInv.filter((i) => daysUntil(i.dueDate) < 0).reduce((n, i) => n + i.total - settled(i.id), 0);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (p: number) => `/invoices?${new URLSearchParams({ status, customerId, page: String(p) })}`;
 
@@ -78,7 +80,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
               <tbody>
                 {rows.map((r) => {
                   const eff = effectiveStatus(r.status, r.dueDate);
-                  const bal = r.status === "VOID" ? 0 : r.total - (paid.get(r.id) ?? 0);
+                  const bal = r.status === "VOID" ? 0 : r.total - settled(r.id);
                   return (
                     <tr key={r.id} className="border-b border-border-color last:border-0">
                       <td className="py-2.5 px-2 text-xs"><Link href={`/invoices/${r.id}`} className="font-semibold text-primary">{r.number}</Link></td>

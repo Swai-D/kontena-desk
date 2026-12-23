@@ -78,7 +78,12 @@ export async function getDashboardData(role: UserRole): Promise<DashboardData> {
     db.payrollEntry.aggregate({ where: { paidAt: { gte: monthStart } }, _sum: { netPay: true } }),
     db.invoice.findMany({
       where: { status: { in: ["SENT", "PARTIAL"] } },
-      select: { total: true, dueDate: true, payments: { select: { amount: true } } },
+      select: {
+        total: true,
+        dueDate: true,
+        payments: { where: { reversedAt: null }, select: { amount: true } },
+        creditNotes: { where: { voidedAt: null }, select: { amount: true } },
+      },
     }),
     db.job.findMany({
       where: { status: "DELIVERED", deliveredAt: { gte: chartStart } },
@@ -170,12 +175,12 @@ export async function getDashboardData(role: UserRole): Promise<DashboardData> {
   const revenue = monthJobs.reduce((sum, j) => sum + j.price + j.extraCharges, 0);
 
   const outstanding = openInvoices.reduce(
-    (sum, i) => sum + (i.total - i.payments.reduce((p, x) => p + x.amount, 0)),
+    (sum, i) => sum + (i.total - i.payments.reduce((p, x) => p + x.amount, 0) - i.creditNotes.reduce((p, x) => p + x.amount, 0)),
     0,
   );
   const overdue = openInvoices
     .filter((i) => i.dueDate < dayStart)
-    .reduce((sum, i) => sum + (i.total - i.payments.reduce((p, x) => p + x.amount, 0)), 0);
+    .reduce((sum, i) => sum + (i.total - i.payments.reduce((p, x) => p + x.amount, 0) - i.creditNotes.reduce((p, x) => p + x.amount, 0)), 0);
 
   // Six-month revenue vs expenses, bucketed by calendar month.
   const labels: string[] = [];

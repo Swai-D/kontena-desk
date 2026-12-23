@@ -25,7 +25,7 @@ export default async function DailyOperations({ searchParams }: { searchParams: 
       orderBy: [{ status: "asc" }, { jobNumber: "asc" }],
     }),
     db.truck.findMany({ where: { status: { not: "INACTIVE" } }, orderBy: { plateNumber: "asc" } }),
-    db.payment.aggregate({ where: { paidAt: inDay, invoice: { status: { not: "VOID" } } }, _sum: { amount: true }, _count: true }),
+    db.payment.aggregate({ where: { paidAt: inDay, reversedAt: null, invoice: { status: { not: "VOID" } } }, _sum: { amount: true }, _count: true }),
     db.expense.aggregate({ where: { date: inDay }, _sum: { amount: true }, _count: true }),
     db.job.count({ where: { status: "PENDING" } }),
     db.serviceRecord.count({ where: { doneAt: null, dueDate: { lt: new Date() } } }),
