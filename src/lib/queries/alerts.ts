@@ -110,11 +110,15 @@ async function stockAlerts(): Promise<Alert[]> {
 async function invoiceAlerts(): Promise<Alert[]> {
   const invoices = await db.invoice.findMany({
     where: { status: { in: ["SENT", "PARTIAL"] }, dueDate: { lt: startOfDay() } },
-    include: { customer: { select: { name: true } }, payments: { select: { amount: true } } },
+    include: {
+      customer: { select: { name: true } },
+      payments: { where: { reversedAt: null }, select: { amount: true } },
+      creditNotes: { where: { voidedAt: null }, select: { amount: true } },
+    },
   });
   return invoices.map((i) => {
     const late = -daysUntil(i.dueDate);
-    const balance = i.total - i.payments.reduce((s, p) => s + p.amount, 0);
+    const balance = i.total - i.payments.reduce((s, p) => s + p.amount, 0) - i.creditNotes.reduce((s, c) => s + c.amount, 0);
     return {
       id: `invoice:${i.id}`,
       kind: "invoice",

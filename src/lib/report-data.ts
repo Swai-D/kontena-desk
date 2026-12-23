@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { darDay, darMonth, type Range } from "@/lib/reports";
+import { aggregateCashflow } from "@/lib/cashflow-calc";
+import { darDay, type Range } from "@/lib/reports";
 
 /** Revenue is counted when a job is delivered: its price plus any extra charges. */
 export async function salesData(r: Range) {
@@ -23,18 +24,21 @@ export async function salesData(r: Range) {
   };
   const [invoiced, collected] = await Promise.all([
     db.invoice.aggregate({ where: { status: { not: "VOID" }, issueDate: { gte: r.start, lt: r.end } }, _sum: { total: true }, _count: true }),
-    db.payment.aggregate({ where: { invoice: { status: { not: "VOID" } }, paidAt: { gte: r.start, lt: r.end } }, _sum: { amount: true } }),
+    db.payment.aggregate({ where: { invoice: { status: { not: "VOID" } }, reversedAt: null, paidAt: { gte: r.start, lt: r.end } }, _sum: { amount: true } }),
   ]);
   const open = await db.invoice.findMany({ where: { status: { in: ["SENT", "PARTIAL"] } }, select: { id: true, total: true } });
-  const paid = open.length ? await db.payment.groupBy({ by: ["invoiceId"], where: { invoiceId: { in: open.map((o) => o.id) } }, _sum: { amount: true } }) : [];
+  const openIds = open.map((o) => o.id);
+  const paid = open.length ? await db.payment.groupBy({ by: ["invoiceId"], where: { invoiceId: { in: openIds }, reversedAt: null }, _sum: { amount: true } }) : [];
+  const credits = open.length ? await db.creditNote.groupBy({ by: ["invoiceId"], where: { invoiceId: { in: openIds }, voidedAt: null }, _sum: { amount: true } }) : [];
   const paidMap = new Map(paid.map((p) => [p.invoiceId, p._sum.amount ?? 0]));
+  const creditMap = new Map(credits.map((c) => [c.invoiceId, c._sum.amount ?? 0]));
   return {
     jobs, revenue, amount,
     byCustomer: group((j) => j.customer.name),
     byRoute: group((j) => `${j.pickup.name} → ${j.dropoff.name}`),
     byTruck: group((j) => j.truck?.plateNumber ?? "No truck"),
     invoiced: invoiced._sum.total ?? 0, invoiceCount: invoiced._count, collected: collected._sum.amount ?? 0,
-    outstanding: open.reduce((n, i) => n + i.total - (paidMap.get(i.id) ?? 0), 0),
+    outstanding: open.reduce((n, i) => n + i.total - (paidMap.get(i.id) ?? 0) - (creditMap.get(i.id) ?? 0), 0),
   };
 }
 
@@ -61,15 +65,10 @@ export async function expensesData(r: Range) {
 /** Money received and money paid out, month by month (Dar es Salaam months). */
 export async function cashflowData(r: Range) {
   const [payments, expenses] = await Promise.all([
-    db.payment.findMany({ where: { invoice: { status: { not: "VOID" } }, paidAt: { gte: r.start, lt: r.end } }, select: { amount: true, paidAt: true } }),
+    db.payment.findMany({ where: { invoice: { status: { not: "VOID" } }, reversedAt: null, paidAt: { gte: r.start, lt: r.end } }, select: { amount: true, paidAt: true } }),
     db.expense.findMany({ where: { date: { gte: r.start, lt: r.end } }, select: { amount: true, date: true } }),
   ]);
-  const months = new Map<string, { in: number; out: number }>();
-  const get = (m: string) => months.get(m) ?? (months.set(m, { in: 0, out: 0 }), months.get(m)!);
-  for (const p of payments) get(darMonth(p.paidAt)).in += p.amount;
-  for (const e of expenses) get(darMonth(e.date)).out += e.amount;
-  const list = [...months.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, v]) => ({ month, ...v, net: v.in - v.out }));
-  return { list, totalIn: list.reduce((n, m) => n + m.in, 0), totalOut: list.reduce((n, m) => n + m.out, 0) };
+  return aggregateCashflow(payments, expenses);
 }
 
 export { darDay };

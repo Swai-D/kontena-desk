@@ -21,7 +21,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const to = sp.to ?? today;
   const f = parseLocalDate(from);
   const t = parseLocalDate(to);
-  const where = { invoice: { status: { not: "VOID" as const } }, ...(f || t ? { paidAt: { ...(f ? { gte: f } : {}), ...(t ? { lt: new Date(t.getTime() + 86_400_000) } : {}) } } : {}) };
+  const where = { invoice: { status: { not: "VOID" as const } }, reversedAt: null, ...(f || t ? { paidAt: { ...(f ? { gte: f } : {}), ...(t ? { lt: new Date(t.getTime() + 86_400_000) } : {}) } } : {}) };
   const [rows, sum, byMethod] = await Promise.all([
     db.payment.findMany({ where, include: { invoice: { include: { customer: true } } }, orderBy: [{ paidAt: "desc" }, { createdAt: "desc" }], take: 200 }),
     db.payment.aggregate({ where, _sum: { amount: true } }),
@@ -43,7 +43,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         </form>
         {rows.length === 0 ? <EmptyState icon="money">No payments in this period.</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Date</th><th className={th}>Customer</th><th className={th}>Invoice</th><th className={th}>Method</th><th className={th}>Amount</th></tr></thead>
+            <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Date</th><th className={th}>Customer</th><th className={th}>Invoice</th><th className={th}>Method</th><th className={th}>Amount</th><th className={th}>Receipt</th></tr></thead>
             <tbody>{rows.map((p) => (
               <tr key={p.id} className="border-b border-border-color last:border-0">
                 <td className="py-2.5 px-2 text-xs text-default">{formatDate(p.paidAt)}</td>
@@ -51,6 +51,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 <td className="py-2.5 px-2 text-xs"><Link href={`/invoices/${p.invoiceId}`} className="text-primary">{p.invoice.number}</Link></td>
                 <td className="py-2.5 px-2 text-xs text-default">{enumLabel(p.method)}{p.reference ? ` · ${p.reference}` : ""}</td>
                 <td className="py-2.5 px-2 text-xs text-title">{formatTZS(p.amount)}</td>
+                <td className="py-2.5 px-2 text-xs"><Link href={`/payments/${p.id}/receipt`} className="text-primary">Receipt</Link></td>
               </tr>))}</tbody>
           </table></div>
         )}

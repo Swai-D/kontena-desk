@@ -11,7 +11,7 @@ import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { enumLabel, formatDate, formatTZS } from "@/lib/format";
 import { todayInputValue } from "@/lib/jobs";
-import { MONTH, currentMonth, shiftMonth, tripPayByDriver } from "@/lib/payroll";
+import { MONTH, currentMonth, payrollTotals, shiftMonth, tripPayByDriver } from "@/lib/payroll";
 import { generatePayroll, markPaid, recalcTrips, removeEntry, saveEntry, undoPaid } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +33,9 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
     db.payrollEntry.findMany({ where: { month }, include: { employee: true }, orderBy: { employee: { fullName: "asc" } } }),
     tripPayByDriver(month),
   ]);
-  const total = entries.reduce((n, e) => n + e.netPay, 0);
-  const paid = entries.filter((e) => e.paidAt).reduce((n, e) => n + e.netPay, 0);
+  const totals = payrollTotals(entries);
+  const total = totals.total;
+  const paid = totals.paid;
   const missing = await db.employee.count({ where: { status: { not: "TERMINATED" }, OR: [{ baseSalary: { gt: 0 } }, { id: { in: [...trips.keys()] } }], payroll: { none: { month } } } });
 
   return (
@@ -53,7 +54,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <Metric label={`Total net pay · ${month}`} value={<>{formatTZS(total)}</>} icon="wallet" tone="primary" />
         <Metric label="Paid" value={<>{formatTZS(paid)}</>} icon="check-circle" tone="success" />
-        <Metric label="Still to pay" value={<>{formatTZS(total - paid)}</>} icon="hourglass" tone="warning" />
+        <Metric label="Still to pay" value={<>{formatTZS(totals.remaining)}</>} icon="hourglass" tone="warning" />
       </div>
 
       {canEdit && missing > 0 ? (

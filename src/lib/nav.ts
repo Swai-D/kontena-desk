@@ -87,6 +87,7 @@ export const navigation: NavSection[] = [
         children: [
           { label: "My Account", href: "/settings/account" },
           { label: "Users", href: "/settings/users" },
+          { label: "Import Data", href: "/settings/import" },
           { label: "Activity Log", href: "/settings/audit" },
         ],
       },

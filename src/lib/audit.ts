@@ -41,4 +41,5 @@ export const auditGroups: Record<string, string> = {
   truck: "Trucks",
   inventory: "Inventory",
   maintenance: "Maintenance",
+  import: "Data import",
 };

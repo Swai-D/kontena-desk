@@ -356,6 +356,7 @@ enum InvoiceStatus {
   PARTIAL
   PAID
   VOID
+  CREDITED
 }
 
 model Invoice {
@@ -370,9 +371,10 @@ model Invoice {
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
-  customer Customer  @relation(fields: [customerId], references: [id])
-  jobs     Job[]
-  payments Payment[]
+  customer    Customer     @relation(fields: [customerId], references: [id])
+  jobs        Job[]
+  payments    Payment[]
+  creditNotes CreditNote[]
 
   @@index([status])
   @@index([customerId])
@@ -387,18 +389,39 @@ enum PaymentMethod {
 }
 
 model Payment {
-  id        String        @id @default(cuid())
-  invoiceId String
-  amount    Int
-  method    PaymentMethod @default(BANK_TRANSFER)
-  reference String?
-  paidAt    DateTime      @default(now())
-  notes     String?
-  createdAt DateTime      @default(now())
+  id             String        @id @default(cuid())
+  invoiceId      String
+  amount         Int
+  method         PaymentMethod @default(BANK_TRANSFER)
+  reference      String?
+  paidAt         DateTime      @default(now())
+  notes          String?
+  reversedAt     DateTime?
+  reversalReason String?
+  createdAt      DateTime      @default(now())
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
   @@index([paidAt])
+  @@index([invoiceId])
+}
+
+/// A customer credit applied against an invoice balance; never changes invoices.total.
+model CreditNote {
+  id        String    @id @default(cuid())
+  number    String    @unique
+  invoiceId String
+  amount    Int
+  reason    String
+  issuedAt  DateTime  @default(now())
+  voidedAt  DateTime?
+  voidReason String?
+  createdAt DateTime  @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@index([issuedAt])
 }
 
 enum ExpenseCategory {
