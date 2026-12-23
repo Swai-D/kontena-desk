@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { can } from "@/lib/auth/permissions";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { DUE_SOON_DAYS } from "@/lib/fleet";
+import { DUE_SOON_DAYS, latestDocuments } from "@/lib/fleet";
 import { addDays } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
   const [trucks, services, docs, history] = await Promise.all([
     db.truck.findMany({ where: { status: { not: "INACTIVE" } }, orderBy: { plateNumber: "asc" }, select: { id: true, plateNumber: true } }),
     db.serviceRecord.findMany({ where: { doneAt: null }, include: { truck: true }, orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }] }),
-    db.truckDocument.findMany({ where: { expiresAt: { lte: horizon }, truck: { status: { not: "INACTIVE" } } }, include: { truck: true }, orderBy: { expiresAt: "asc" } }),
+    db.truckDocument.findMany({ where: { truck: { status: { not: "INACTIVE" } } }, include: { truck: true }, orderBy: { expiresAt: "asc" } }),
     db.serviceRecord.findMany({ where: { doneAt: { not: null } }, include: { truck: true }, orderBy: { doneAt: "desc" }, take: 10 }),
   ]);
 
@@ -43,7 +43,7 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
         </div>
         <div className={card}>
           <h2 className="text-lg text-title mb-3">Documents expired or expiring in {DUE_SOON_DAYS} days</h2>
-          <DocumentTable rows={docs} canEdit={canEdit} returnTo="/maintenance" showTruck />
+          <DocumentTable rows={latestDocuments(docs).filter((d) => d.expiresAt <= horizon)} canEdit={canEdit} returnTo="/maintenance" showTruck />
           {canEdit ? (
             <div className="mt-3">
               <AddPanel title="Add a document" hint="Insurance, road licence, inspection and more">

@@ -6,6 +6,9 @@ import { formatDate, formatTZS } from "@/lib/format";
 import { cashflowData } from "@/lib/report-data";
 import { darMonth, parseRange } from "@/lib/reports";
 
+const monthName = (month: string) =>
+  new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
+
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cash flow" };
 
@@ -34,7 +37,7 @@ export default async function CashFlow({ searchParams }: { searchParams: Promise
               <span><i className="ph-fill ph-circle text-orange" /> Money out</span>
             </p>
           </div>
-          <RevenueChart labels={d.list.map((m) => m.month)} revenue={d.list.map((m) => m.in)} expenses={d.list.map((m) => m.out)} names={["Money in", "Money out"]} height={280} />
+          <RevenueChart labels={d.list.map((m) => monthName(m.month))} revenue={d.list.map((m) => m.in)} expenses={d.list.map((m) => m.out)} names={["Money in", "Money out"]} height={280} />
         </div>
       ) : null}
       <div className={card}>
@@ -43,7 +46,7 @@ export default async function CashFlow({ searchParams }: { searchParams: Promise
             <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Month</th><th className={th}>In</th><th className={th}>Out</th><th className={th}>Net</th></tr></thead>
             <tbody>{d.list.map((m) => (
               <tr key={m.month} className="border-b border-border-color last:border-0">
-                <td className="py-2.5 px-2 text-xs text-title">{m.month}</td><td className={td}>{formatTZS(m.in)}</td><td className={td}>{formatTZS(m.out)}</td>
+                <td className="py-2.5 px-2 text-xs text-title">{monthName(m.month)}</td><td className={td}>{formatTZS(m.in)}</td><td className={td}>{formatTZS(m.out)}</td>
                 <td className="py-2.5 px-2 text-xs" style={{ color: m.net < 0 ? "var(--bs-danger, #dc2626)" : undefined }}>{formatTZS(m.net)}</td>
               </tr>))}</tbody>
           </table></div>

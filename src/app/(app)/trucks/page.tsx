@@ -7,7 +7,7 @@ import { StatusBadge, type Tone } from "@/components/ui/StatusBadge";
 import { can } from "@/lib/auth/permissions";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { dueState, DUE_SOON_DAYS } from "@/lib/fleet";
+import { dueState, DUE_SOON_DAYS, latestDocuments } from "@/lib/fleet";
 import { daysUntil, enumLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +48,9 @@ export default async function TrucksPage({ searchParams }: { searchParams: Promi
       ) : (
         <div className="kd-fleet">
           {trucks.map((t) => {
-            const expired = t.documents.filter((d) => daysUntil(d.expiresAt) < 0).length;
-            const soon = t.documents.filter((d) => { const n = daysUntil(d.expiresAt); return n >= 0 && n <= DUE_SOON_DAYS; }).length;
+            const current = latestDocuments(t.documents);
+            const expired = current.filter((d) => daysUntil(d.expiresAt) < 0).length;
+            const soon = current.filter((d) => { const n = daysUntil(d.expiresAt); return n >= 0 && n <= DUE_SOON_DAYS; }).length;
             const next = t.services.filter((s) => s.dueDate).sort((a, b) => a.dueDate!.getTime() - b.dueDate!.getTime())[0];
             const nextState = next ? dueState(next.dueDate) : null;
             const trip = t.jobs[0];

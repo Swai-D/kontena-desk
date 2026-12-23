@@ -3,7 +3,7 @@ import { addDocument, deleteDocument } from "@/app/(app)/trucks/actions";
 import { addService, completeService, deleteService } from "@/app/(app)/maintenance/actions";
 import { inputClass } from "@/components/ui/FormFields";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { dueState, docTypeLabels } from "@/lib/fleet";
+import { dueState, docTypeLabels, latestDocuments } from "@/lib/fleet";
 import { formatDate, formatTZS } from "@/lib/format";
 
 export const btn =
@@ -175,10 +175,11 @@ export function ServiceTable({ rows, canEdit, returnTo, showTruck }: { rows: Ser
   );
 }
 
-type DocRow = { id: string; type: string; reference: string | null; expiresAt: Date; truck?: { plateNumber: string } };
+type DocRow = { id: string; truckId: string; type: string; reference: string | null; expiresAt: Date; truck?: { plateNumber: string } };
 
 export function DocumentTable({ rows, canEdit, returnTo, showTruck }: { rows: DocRow[]; canEdit: boolean; returnTo: string; showTruck?: boolean }) {
   if (rows.length === 0) return <p className="text-xs text-default mb-0">No documents recorded.</p>;
+  const current = new Set(latestDocuments(rows).map((d) => d.id));
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -203,7 +204,11 @@ export function DocumentTable({ rows, canEdit, returnTo, showTruck }: { rows: Do
                 </td>
                 <td className="py-2.5 px-2 text-xs text-default">{formatDate(d.expiresAt)}</td>
                 <td className="py-2.5 px-2">
-                  <StatusBadge tone={state.tone}>{state.label.replace(/^Overdue by (.*)$/, "Expired $1 ago")}</StatusBadge>
+                  {current.has(d.id) ? (
+                    <StatusBadge tone={state.tone}>{state.label.replace(/^Overdue by (.*)$/, "Expired $1 ago")}</StatusBadge>
+                  ) : (
+                    <StatusBadge tone="gray">Renewed</StatusBadge>
+                  )}
                 </td>
                 {canEdit ? (
                   <td className="py-2.5 px-2">

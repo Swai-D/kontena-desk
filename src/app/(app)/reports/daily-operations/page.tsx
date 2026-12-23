@@ -1,3 +1,4 @@
+import { latestDocuments } from "@/lib/fleet";
 import Link from "next/link";
 import { DayPicker, Empty, Kpi, card, td, th } from "@/components/reports/parts";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -28,7 +29,9 @@ export default async function DailyOperations({ searchParams }: { searchParams: 
     db.expense.aggregate({ where: { date: inDay }, _sum: { amount: true }, _count: true }),
     db.job.count({ where: { status: "PENDING" } }),
     db.serviceRecord.count({ where: { doneAt: null, dueDate: { lt: new Date() } } }),
-    db.truckDocument.count({ where: { expiresAt: { lt: new Date() }, truck: { status: { not: "INACTIVE" } } } }),
+    db.truckDocument
+      .findMany({ where: { truck: { status: { not: "INACTIVE" } } } })
+      .then((docs) => latestDocuments(docs).filter((d) => d.expiresAt < new Date()).length),
   ]);
   const delivered = jobs.filter((j) => j.deliveredAt && j.deliveredAt >= start && j.deliveredAt < end);
   const revenue = delivered.reduce((n, j) => n + j.price + j.extraCharges, 0);
