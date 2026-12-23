@@ -53,6 +53,15 @@ The seed data is invented (customers, plates, prices). Replace the route rates w
 | Accountant | Customers, rates, invoices, payments, expenses, payroll, cash flow, sales and expenses reports |
 | Store keeper | Inventory, maintenance, inventory report |
 
+## Lock screen (idle lock)
+
+After 15 minutes with no mouse, keyboard, scroll or touch, the app locks itself and shows the lock screen. Locking ends the sign-in on the server, so the person must enter their password again; they come back to the page they were on. The profile menu also has a "Lock screen" button.
+
+- The browser checks the idle time and sends a small heartbeat while the person is active. If the browser never gets to lock (closed laptop), the server ends the session itself after 15 minutes plus a 60 second grace.
+- Several open tabs lock together.
+- Set `IDLE_LOCK_SECONDS` (at least 10) to change the time. Leave it empty for 15 minutes.
+- Unsaved typing in a half-filled form is lost when the screen locks.
+
 ## Data model notes
 
 - **Money** is whole Tanzanian shillings in `Int` columns.

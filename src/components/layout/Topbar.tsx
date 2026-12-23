@@ -7,6 +7,7 @@ import { NotificationBell } from "./NotificationBell";
 import { SearchDialog } from "./SearchDialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { logout } from "@/lib/auth/actions";
+import { forgetLockUser, lockNow } from "@/components/auth/idle-lock";
 import type { ShellUser } from "./AppShell";
 
 function initials(name: string): string {
@@ -156,7 +157,14 @@ export function Topbar({
                   <Link href="/settings/account" onClick={close} className="flex items-center gap-2 px-2 py-[6px] rounded-md text-xs text-gray-900 hover:bg-light">
                     <i className="ph-duotone ph-user-circle" /> My account
                   </Link>
-                  <form action={logout}>
+                  <button
+                    type="button"
+                    onClick={() => void lockNow()}
+                    className="w-full flex items-center gap-2 px-2 py-[6px] rounded-md text-xs text-gray-900 bg-transparent border-0 cursor-pointer hover:bg-light"
+                  >
+                    <i className="ph-duotone ph-lock" /> Lock screen
+                  </button>
+                  <form action={logout} onSubmit={forgetLockUser}>
                     <button type="submit" className="w-full flex items-center gap-2 px-2 py-[6px] rounded-md text-xs text-danger bg-transparent border-0 cursor-pointer hover:bg-light">
                       <i className="ph-duotone ph-sign-out" /> Sign out
                     </button>

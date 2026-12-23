@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import type { UserRole } from "@/generated/prisma/client";
+import { idleLockMs, serverIdleLimitMs } from "./idle";
 import { can, canAccess, type Capability } from "./permissions";
 
 export const SESSION_COOKIE = "kd_session";
@@ -35,6 +36,14 @@ export async function destroySession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
+/** Heartbeat from the browser: the person is still here. Returns false when there is no live session. */
+export async function touchSession(): Promise<boolean> {
+  if (!(await getCurrentUser())) return false;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (token) await db.session.updateMany({ where: { tokenHash: hashToken(token) }, data: { lastActivityAt: new Date() } });
+  return true;
+}
+
 export type CurrentUser = { id: string; name: string; email: string; role: UserRole; employeeId: string | null };
 
 /** The signed-in user, or null. Checked against the database on every request. */
@@ -46,6 +55,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     include: { user: { select: { id: true, name: true, email: true, role: true, isActive: true, employeeId: true } } },
   });
   if (!session || session.expiresAt < new Date() || !session.user.isActive) return null;
+  // Idle too long: the session ends, even if the browser never got to lock itself (closed laptop, sleeping tab).
+  if (Date.now() - session.lastActivityAt.getTime() > serverIdleLimitMs(idleLockMs())) {
+    await db.session.deleteMany({ where: { id: session.id } });
+    return null;
+  }
   const { id, name, email, role, employeeId } = session.user;
   return { id, name, email, role, employeeId };
 });

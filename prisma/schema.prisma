@@ -41,11 +41,13 @@ model User {
 
 // Browser sessions. The cookie holds a random token; only its SHA-256 hash is stored.
 model Session {
-  id        String   @id @default(cuid())
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+  id             String   @id @default(cuid())
+  tokenHash      String   @unique
+  userId         String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  /// Last sign of life from the browser (a heartbeat while the person is using the app); drives the idle lock.
+  lastActivityAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
