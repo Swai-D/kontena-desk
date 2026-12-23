@@ -53,6 +53,10 @@ The seed data is invented (customers, plates, prices). Replace the route rates w
 | Accountant | Customers, rates, invoices, payments, expenses, payroll, cash flow, sales and expenses reports |
 | Store keeper | Inventory, maintenance, inventory report |
 
+## Getting started checklist
+
+New companies see a **Getting started** card at the top of the dashboard: locations, customers, route prices, trucks, staff, driver logins, first job, first invoice, and so on. Steps tick themselves when the work exists in the database, so nobody ticks anything by hand. Each person only sees the steps for pages their role can open. **Dismiss** hides the card for that person only; **Show the getting-started checklist** brings it back. The steps live in `src/lib/onboarding.ts`; add a step there when a new first-time task appears.
+
 ## Lock screen (idle lock)
 
 After 15 minutes with no mouse, keyboard, scroll or touch, the app locks itself and shows the lock screen. Locking ends the sign-in on the server, so the person must enter their password again; they come back to the page they were on. The profile menu also has a "Lock screen" button.

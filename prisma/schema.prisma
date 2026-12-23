@@ -22,15 +22,17 @@ enum UserRole {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  passwordHash String?
-  role         UserRole  @default(DISPATCHER)
-  isActive     Boolean   @default(true)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String?
+  role            UserRole  @default(DISPATCHER)
+  isActive        Boolean   @default(true)
+  lastLoginAt     DateTime?
+  // Hides the "Getting started" checklist on this person's dashboard.
+  checklistHidden Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   // Only for DRIVER users: which driver record this login belongs to.
   employeeId String?   @unique

@@ -1,0 +1,13 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+
+/** Hide or show the "Getting started" checklist on the signed-in person's own dashboard. */
+export async function setChecklistHidden(formData: FormData) {
+  const user = await requireUser();
+  const hidden = formData.get("hidden") === "1";
+  await db.user.update({ where: { id: user.id }, data: { checklistHidden: hidden } });
+  revalidatePath("/");
+}
