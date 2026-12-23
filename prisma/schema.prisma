@@ -489,3 +489,22 @@ model StockMovement {
   @@index([itemId])
   @@index([date])
 }
+
+/// Who did what, kept even if the user or record is later changed. Written by src/lib/audit.ts.
+model AuditLog {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  /// null for events with no signed-in user (failed sign-in, first-owner setup)
+  userId    String?
+  /// name (or typed email for a failed sign-in) at the time, so the log still reads well later
+  userName  String
+  /// dotted code, e.g. "invoice.void"; the part before the dot groups it on the page
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([userId])
+}

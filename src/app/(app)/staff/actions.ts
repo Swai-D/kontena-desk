@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import { requireCapability } from "@/lib/auth/session";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { flash } from "@/lib/flash";
 import { parseLocalDate } from "@/lib/jobs";
 import { optionalText } from "@/lib/validation";
@@ -32,7 +34,7 @@ const schema = z.object({
 });
 
 export async function saveEmployee(_prev: StaffFormState, formData: FormData): Promise<StaffFormState> {
-  await requireCapability("staff:edit");
+  const me = await requireCapability("staff:edit");
   const values = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   const parsed = schema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
@@ -44,25 +46,33 @@ export async function saveEmployee(_prev: StaffFormState, formData: FormData): P
   });
   if (clash && d.phone) return { error: "An employee with that name and phone number already exists.", values };
   if (id) {
-    if (!(await db.employee.findUnique({ where: { id } }))) return { error: "Employee not found.", values };
+    const before = await db.employee.findUnique({ where: { id } });
+    if (!before) return { error: "Employee not found.", values };
     await db.employee.update({ where: { id }, data: d });
+    const pay: string[] = [];
+    if (before.baseSalary !== d.baseSalary) pay.push(`monthly salary ${formatTZS(before.baseSalary)} → ${formatTZS(d.baseSalary)}`);
+    if (before.perTripPay !== d.perTripPay) pay.push(`pay per trip ${formatTZS(before.perTripPay)} → ${formatTZS(d.perTripPay)}`);
+    await audit(me, pay.length ? "staff.pay" : "staff.edit", "Employee", id, pay.length ? `Changed ${d.fullName}: ${pay.join(", ")}` : `Edited details of ${d.fullName}`);
     flash(`/staff/${id}`, "ok", "Details saved.");
   }
   const e = await db.employee.create({ data: d });
+  await audit(me, "staff.create", "Employee", e.id, `Added ${e.fullName} (${e.role.toLowerCase()}) with salary ${formatTZS(e.baseSalary)}${e.perTripPay ? ` and ${formatTZS(e.perTripPay)} per trip` : ""}`);
   flash(`/staff/${e.id}`, "ok", `${e.fullName} was added.`);
 }
 
 export async function setEmployeeStatus(formData: FormData) {
-  await requireCapability("staff:edit");
+  const me = await requireCapability("staff:edit");
   const id = String(formData.get("id") ?? "");
   const status = z.enum(["ACTIVE", "ON_LEAVE", "TERMINATED"]).safeParse(formData.get("status"));
   const path = `/staff/${id}`;
   if (!status.success) flash(path, "error", "Pick a status.");
-  if (!(await db.employee.findUnique({ where: { id } }))) flash("/staff", "error", "Employee not found.");
+  const person = await db.employee.findUnique({ where: { id } });
+  if (!person) flash("/staff", "error", "Employee not found.");
   if (status.data !== "ACTIVE") {
     const open = await db.job.count({ where: { driverId: id, status: { in: ["ASSIGNED", "IN_TRANSIT"] } } });
     if (open > 0) flash(path, "error", `This driver still has ${open} open job${open === 1 ? "" : "s"}. Reassign or finish them first.`);
   }
   await db.employee.update({ where: { id }, data: { status: status.data } });
+  await audit(me, "staff.status", "Employee", id, `Changed ${person.fullName} from ${person.status.toLowerCase().replace("_", " ")} to ${status.data.toLowerCase().replace("_", " ")}`);
   flash(path, "ok", "Status updated.");
 }

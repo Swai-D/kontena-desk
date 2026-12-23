@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { requireCapability } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { formatTZS } from "@/lib/format";
 import { parseLocalDate, todayInputValue } from "@/lib/jobs";
 import { MONTH, currentMonth, netPay, tripPayByDriver } from "@/lib/payroll";
 import { optionalText } from "@/lib/validation";
@@ -21,7 +23,7 @@ const monthOf = (fd: FormData) => {
 };
 
 export async function generatePayroll(formData: FormData) {
-  await requireCapability("payroll:edit");
+  const me = await requireCapability("payroll:edit");
   const month = monthOf(formData);
   const trips = await tripPayByDriver(month);
   const [people, existing] = await Promise.all([
@@ -43,6 +45,7 @@ export async function generatePayroll(formData: FormData) {
     data: rows.map((r) => ({ employeeId: r.employeeId, month, baseSalary: r.baseSalary, tripPay: r.tripPay, netPay: r.net })),
     skipDuplicates: true,
   });
+  await audit(me, "payroll.generate", "Payroll", null, `Generated ${month} payroll for ${rows.length} ${rows.length === 1 ? "person" : "people"}`);
   go(month, "ok", `Payroll created for ${rows.length} ${rows.length === 1 ? "person" : "people"}.`);
 }
 
@@ -54,17 +57,20 @@ const amount = (label: string) =>
 const editSchema = z.object({ id: z.string().min(1), allowances: amount("Allowances"), deductions: amount("Deductions"), advances: amount("Advances"), notes: optionalText });
 
 export async function saveEntry(formData: FormData) {
-  await requireCapability("payroll:edit");
+  const me = await requireCapability("payroll:edit");
   const month = monthOf(formData);
   const parsed = editSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) go(month, "error", parsed.error.issues[0].message);
   const d = parsed.data;
-  const entry = await db.payrollEntry.findUnique({ where: { id: d.id } });
+  const entry = await db.payrollEntry.findUnique({ where: { id: d.id }, include: { employee: { select: { fullName: true } } } });
   if (!entry) go(month, "error", "Entry not found.");
   if (entry!.paidAt) go(month, "error", "This salary is already paid. Undo the payment to change it.");
   const net = netPay({ ...entry!, allowances: d.allowances, deductions: d.deductions, advances: d.advances });
   if (net < 0) go(month, "error", "Deductions and advances are more than the pay. Net pay cannot be negative.");
   const res = await db.payrollEntry.updateMany({ where: { id: d.id, paidAt: null }, data: { allowances: d.allowances, deductions: d.deductions, advances: d.advances, notes: d.notes, netPay: net } });
+  if (res.count) {
+    await audit(me, "payroll.edit", "Payroll", d.id, `Changed ${entry!.employee.fullName}'s ${entry!.month} pay: allowances ${formatTZS(d.allowances)}, deductions ${formatTZS(d.deductions)}, advances ${formatTZS(d.advances)}, net ${formatTZS(net)}`);
+  }
   go(month, res.count ? "ok" : "error", res.count ? "Saved." : "This salary is already paid.");
 }
 
@@ -88,7 +94,7 @@ const paySchema = z.object({
 });
 
 export async function markPaid(formData: FormData) {
-  await requireCapability("payroll:edit");
+  const me = await requireCapability("payroll:edit");
   const month = monthOf(formData);
   const parsed = paySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) go(month, "error", parsed.error.issues[0].message);
@@ -107,11 +113,15 @@ export async function markPaid(formData: FormData) {
     }
     return null;
   });
+  if (!err) {
+    const e = await db.payrollEntry.findUnique({ where: { id: d.id }, include: { employee: { select: { fullName: true } } } });
+    await audit(me, "payroll.paid", "Payroll", d.id, `Paid ${e?.employee.fullName ?? "salary"} ${formatTZS(e?.netPay ?? 0)} for ${e?.month ?? month} (${d.method.toLowerCase().replace("_", " ")})`);
+  }
   go(month, err ? "error" : "ok", err ?? "Marked as paid and recorded as an expense.");
 }
 
 export async function undoPaid(formData: FormData) {
-  await requireCapability("payroll:edit");
+  const me = await requireCapability("payroll:edit");
   const month = monthOf(formData);
   const id = String(formData.get("id") ?? "");
   const ok = await db.$transaction(async (tx) => {
@@ -120,12 +130,19 @@ export async function undoPaid(formData: FormData) {
     await tx.expense.deleteMany({ where: { payrollEntryId: id } });
     return true;
   });
+  if (ok) {
+    const e = await db.payrollEntry.findUnique({ where: { id }, include: { employee: { select: { fullName: true } } } });
+    await audit(me, "payroll.undo_paid", "Payroll", id, `Undid the salary payment for ${e?.employee.fullName ?? "an employee"} (${e?.month ?? month}, ${formatTZS(e?.netPay ?? 0)})`);
+  }
   go(month, ok ? "ok" : "error", ok ? "Payment undone and the expense removed." : "That salary is not marked as paid.");
 }
 
 export async function removeEntry(formData: FormData) {
-  await requireCapability("payroll:edit");
+  const me = await requireCapability("payroll:edit");
   const month = monthOf(formData);
-  const res = await db.payrollEntry.deleteMany({ where: { id: String(formData.get("id") ?? ""), paidAt: null } });
+  const id = String(formData.get("id") ?? "");
+  const before = await db.payrollEntry.findUnique({ where: { id }, include: { employee: { select: { fullName: true } } } });
+  const res = await db.payrollEntry.deleteMany({ where: { id, paidAt: null } });
+  if (res.count && before) await audit(me, "payroll.remove", "Payroll", id, `Removed ${before.employee.fullName}'s ${before.month} payroll entry (${formatTZS(before.netPay)})`);
   go(month, res.count ? "ok" : "error", res.count ? "Entry removed." : "Only unpaid entries can be removed.");
 }

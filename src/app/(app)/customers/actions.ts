@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { requireCapability } from "@/lib/auth/session";
 import { flash } from "@/lib/flash";
@@ -26,7 +27,7 @@ const schema = z.object({
 });
 
 export async function saveCustomer(_prev: CustomerFormState, formData: FormData): Promise<CustomerFormState> {
-  await requireCapability("customers:edit");
+  const me = await requireCapability("customers:edit");
 
   const values = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string")) as Record<
     string,
@@ -42,15 +43,19 @@ export async function saveCustomer(_prev: CustomerFormState, formData: FormData)
   if (duplicate) return { error: "A customer with this name already exists.", values };
 
   if (id) {
+    const before = await db.customer.findUnique({ where: { id } });
     await db.customer.update({ where: { id }, data: parsed.data });
+    const terms = before && before.paymentTermsDays !== parsed.data.paymentTermsDays ? ` (payment terms ${before.paymentTermsDays} → ${parsed.data.paymentTermsDays} days)` : "";
+    await audit(me, "customer.edit", "Customer", id, `Edited customer ${parsed.data.name}${terms}`);
     flash("/customers", "ok", `${parsed.data.name} was updated.`);
   }
-  await db.customer.create({ data: parsed.data });
+  const created = await db.customer.create({ data: parsed.data });
+  await audit(me, "customer.create", "Customer", created.id, `Added customer ${created.name}`);
   flash("/customers", "ok", `${parsed.data.name} was added.`);
 }
 
 export async function setCustomerActive(formData: FormData): Promise<void> {
-  await requireCapability("customers:edit");
+  const me = await requireCapability("customers:edit");
   const parsed = z.object({ id: z.string(), active: z.enum(["true", "false"]) }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect("/customers");
 
@@ -58,5 +63,6 @@ export async function setCustomerActive(formData: FormData): Promise<void> {
   if (!customer) flash("/customers", "error", "Customer not found.");
   const active = parsed.data.active === "true";
   await db.customer.update({ where: { id: customer.id }, data: { isActive: active } });
+  await audit(me, "customer.active", "Customer", customer.id, `${active ? "Re-activated" : "Deactivated"} customer ${customer.name}`);
   flash("/customers", "ok", `${customer.name} was ${active ? "re-activated" : "deactivated"}.`);
 }
