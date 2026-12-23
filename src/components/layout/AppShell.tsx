@@ -1,19 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { IdleLock } from "@/components/auth/IdleLock";
 import { Sidebar } from "./Sidebar";
 import { TableLabels } from "./TableLabels";
 import { Topbar } from "./Topbar";
 import type { NavSection } from "@/lib/nav";
 
-export type ShellUser = { name: string; roleLabel: string };
+export type ShellUser = { name: string; email: string; roleLabel: string };
 
 export function AppShell({
   user,
+  idleTimeoutMs,
   navigation,
   children,
 }: {
   user: ShellUser;
+  idleTimeoutMs: number;
   navigation: NavSection[];
   children: React.ReactNode;
 }) {
@@ -33,6 +36,7 @@ export function AppShell({
 
   return (
     <div className={`main-wrapper${mobileOpen ? " slide-nav" : ""}`}>
+      <IdleLock user={{ name: user.name, email: user.email }} timeoutMs={idleTimeoutMs} />
       <Topbar
         onToggleMini={toggleMini}
         onToggleMobile={() => setMobileOpen((v) => !v)}
