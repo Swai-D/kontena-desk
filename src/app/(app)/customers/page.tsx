@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
@@ -72,9 +73,9 @@ export default async function CustomersPage({
         </form>
 
         {customers.length === 0 ? (
-          <p className="text-xs text-default mb-0">
+          <EmptyState icon="buildings">
             {q || type ? "No customers match that filter." : "No customers yet."}
-          </p>
+          </EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

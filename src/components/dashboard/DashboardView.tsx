@@ -4,15 +4,9 @@ import { containerSizeLabel, daysUntil, enumLabel, formatDate, formatTZS } from 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBadge, jobStatusTone } from "@/components/ui/StatusBadge";
+import { alertIcon } from "@/components/layout/alert-icons";
 import { DonutChart } from "./DonutChart";
 import { RevenueChart } from "./RevenueChart";
-
-const alertIcon = {
-  document: "file-text",
-  licence: "identification-card",
-  service: "wrench",
-  stock: "package",
-} as const;
 
 export function DashboardView({ data, greeting }: { data: DashboardData; greeting: string }) {
   const profit = data.month.revenue - data.month.expenses - data.month.payroll;
@@ -119,7 +113,7 @@ export function DashboardView({ data, greeting }: { data: DashboardData; greetin
           </div>
           {data.alerts.length === 0 ? (
             <p className="text-xs text-default mb-0">
-              Nothing urgent. Documents, services and stock levels are all fine.
+              Nothing urgent. You&apos;re all caught up.
             </p>
           ) : (
             <div className="space-y-3 max-h-[300px] overflow-y-auto">

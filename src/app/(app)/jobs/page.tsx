@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -113,7 +114,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         </form>
 
         {jobs.length === 0 ? (
-          <p className="text-xs text-default mb-0">{total === 0 && !(q || status || customerId || from || to) ? "No jobs yet." : "No jobs match that filter."}</p>
+          <EmptyState icon="package">{total === 0 && !(q || status || customerId || from || to) ? "No jobs yet." : "No jobs match that filter."}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
@@ -49,9 +51,9 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
         {month !== now ? <Link href="/payroll" className="text-xs text-default">This month</Link> : null}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Total net pay · {month}</div><div className="text-lg text-title font-semibold">{formatTZS(total)}</div></div>
-        <div className={card}><div className="text-xs text-default">Paid</div><div className="text-lg text-title font-semibold">{formatTZS(paid)}</div></div>
-        <div className={card}><div className="text-xs text-default">Still to pay</div><div className="text-lg text-title font-semibold">{formatTZS(total - paid)}</div></div>
+        <Metric label={`Total net pay · ${month}`} value={<>{formatTZS(total)}</>} icon="wallet" tone="primary" />
+        <Metric label="Paid" value={<>{formatTZS(paid)}</>} icon="check-circle" tone="success" />
+        <Metric label="Still to pay" value={<>{formatTZS(total - paid)}</>} icon="hourglass" tone="warning" />
       </div>
 
       {canEdit && missing > 0 ? (
@@ -65,7 +67,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
       ) : null}
 
       <div className={card}>
-        {entries.length === 0 ? <p className="text-xs text-default mb-0">No payroll for this month yet.</p> : (
+        {entries.length === 0 ? <EmptyState icon="wallet">No payroll for this month yet.</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Name</th><th className={th}>Salary</th><th className={th}>Trip pay</th><th className={th}>Allowances</th><th className={th}>Deductions</th><th className={th}>Advances</th><th className={th}>Net pay</th><th className={th}>Status</th>{canEdit ? <th className={th}>Actions</th> : null}</tr></thead>
             <tbody>{entries.map((e) => {

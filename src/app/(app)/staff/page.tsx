@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -44,7 +45,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           {q || role ? <Link href="/staff" className="text-xs text-default">Clear</Link> : null}
         </form>
         {people.length === 0 ? (
-          <p className="text-xs text-default mb-0">{q || role ? "No one matches that filter." : "No employees yet."}</p>
+          <EmptyState icon="users-three">{q || role ? "No one matches that filter." : "No employees yet."}</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

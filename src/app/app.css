@@ -164,3 +164,85 @@ a.truck-row:hover { border-color: var(--color-primary); }
   .track-fleet, .track-mapwrap { height: auto; }
   .track-detail { grid-column: auto; min-height: 0; }
 }
+
+.kd-metric-icon { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 8px; display: grid; place-items: center; font-size: 1.25rem; }
+
+.kd-add { background: var(--color-white); border: 1px solid var(--color-border-color); border-radius: 8px; margin-bottom: .75rem; }
+.kd-add > summary { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; cursor: pointer; list-style: none; }
+.kd-add > summary::-webkit-details-marker { display: none; }
+.kd-add-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--color-primary); color: #fff; }
+.kd-add-caret { margin-inline-start: auto; color: var(--color-default); }
+.kd-add[open] .kd-add-caret { transform: rotate(180deg); }
+.kd-add-body { padding: 1rem; border-top: 1px solid var(--color-border-color); }
+.kd-add-body > * { margin-bottom: 0 !important; border: 0 !important; padding: 0 !important; }
+.kd-add-body h2 { display: none; }
+
+.kd-empty { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 2rem 1rem; text-align: center; }
+.kd-empty > span { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--color-primary-transparent); color: var(--color-primary); font-size: 1.5rem; }
+
+.kd-done > summary { display: inline-flex; cursor: pointer; list-style: none; }
+.kd-done > summary::-webkit-details-marker { display: none; }
+.kd-done[open] > summary { margin-bottom: .5rem; }
+
+/* Phones: a table row becomes a card, so nothing is cut off to the side. */
+@media (max-width: 47.99rem) {
+  .page-wrapper .overflow-x-auto > table.kd-stack { min-width: 0; display: block; }
+  .kd-stack thead { display: none; }
+  .kd-stack tbody { display: flex; flex-direction: column; gap: .5rem; }
+  .page-wrapper table.kd-stack tbody tr { display: block; padding: .5rem .75rem; border: 1px solid var(--color-border-color); border-radius: 8px; }
+  /* Not flex: a cell's text, arrows and line breaks must stay together. */
+  .page-wrapper table.kd-stack td { display: flow-root; padding: .25rem 0; text-align: end; }
+  .page-wrapper table.kd-stack td::before { content: attr(data-label); float: left; margin-inline-end: 1rem; color: var(--color-default); font-size: 11px; font-weight: 400; }
+  .page-wrapper table.kd-stack td input:not([type="checkbox"]), .page-wrapper table.kd-stack td select { max-width: 60%; }
+  .page-wrapper table.kd-stack td:empty { display: none; }
+}
+
+/* Truck cards on the fleet list. */
+.kd-fleet { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.kd-truck { display: flex; flex-direction: column; gap: .75rem; }
+.kd-truck:hover { border-color: var(--color-primary); }
+.kd-truck .truck-art { max-width: 13rem; align-self: center; }
+.kd-truck dl { margin: 0; }
+.kd-truck dl > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .35rem 0; border-top: 1px solid var(--color-border-color); font-size: .75rem; }
+.kd-truck dt { color: var(--color-default); font-weight: 400; }
+.kd-truck dd { margin: 0; text-align: end; color: var(--color-title); }
+
+/* Report picker. */
+.kd-report { display: flex; gap: .75rem; align-items: flex-start; }
+.kd-report:hover { border-color: var(--color-primary); }
+
+
+/* Top-bar notifications. */
+.kd-bell-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.kd-bell-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+}
+.kd-bell-list {
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+}
+@media (max-width: 639px) {
+  .kd-bell-panel {
+    position: fixed;
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}

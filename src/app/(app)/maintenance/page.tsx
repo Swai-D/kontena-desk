@@ -1,4 +1,5 @@
 import { AddDocumentForm, AddServiceForm, DocumentTable, ServiceTable } from "@/components/fleet/FleetForms";
+import { AddPanel } from "@/components/ui/AddPanel";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { can } from "@/lib/auth/permissions";
@@ -33,8 +34,10 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
           <h2 className="text-lg text-title mb-3">Scheduled services</h2>
           <ServiceTable rows={services} canEdit={canEdit} returnTo="/maintenance" showTruck />
           {canEdit ? (
-            <div className="mt-4 pt-4 border-t border-border-color">
-              <AddServiceForm trucks={trucks} returnTo="/maintenance" />
+            <div className="mt-3">
+              <AddPanel title="Schedule a service" hint="By date or odometer">
+                <AddServiceForm trucks={trucks} returnTo="/maintenance" />
+              </AddPanel>
             </div>
           ) : null}
         </div>
@@ -42,8 +45,10 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
           <h2 className="text-lg text-title mb-3">Documents expired or expiring in {DUE_SOON_DAYS} days</h2>
           <DocumentTable rows={docs} canEdit={canEdit} returnTo="/maintenance" showTruck />
           {canEdit ? (
-            <div className="mt-4 pt-4 border-t border-border-color">
-              <AddDocumentForm trucks={trucks} returnTo="/maintenance" />
+            <div className="mt-3">
+              <AddPanel title="Add a document" hint="Insurance, road licence, inspection and more">
+                <AddDocumentForm trucks={trucks} returnTo="/maintenance" />
+              </AddPanel>
             </div>
           ) : null}
         </div>

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { NavSection } from "@/lib/nav";
+import { NotificationBell } from "./NotificationBell";
+import { SearchDialog } from "./SearchDialog";
 import { ThemeToggle } from "./ThemeToggle";
 import { logout } from "@/lib/auth/actions";
 import type { ShellUser } from "./AppShell";
@@ -30,12 +32,18 @@ export function Topbar({
   user: ShellUser;
 }) {
   const [panel, setPanel] = useState<"search" | "profile" | "lang" | "bell" | "mail" | null>(null);
-  const [query, setQuery] = useState("");
-  const close = () => { setPanel(null); setQuery(""); };
-  const pages = navigation
-    .flatMap((s) => s.items)
-    .flatMap((i) => i.children ?? [i])
-    .filter((p) => p.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const close = () => setPanel(null);
+  // Ctrl+K (⌘K on a Mac) opens search from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPanel("search");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const avatar = (
     <span className="size-8 rounded-full bg-primary-transparent text-primary font-semibold text-xs flex items-center justify-center">
       {initials(user.name)}
@@ -98,35 +106,37 @@ export function Topbar({
           </div>
 
           <div className="header-item">
-            <button type="button" className="topbar-link items-center justify-center" aria-label="Search pages" onClick={() => setPanel("search")}>
+            <button type="button" className="topbar-link items-center justify-center" aria-label="Search (Ctrl+K)" title="Search (Ctrl+K)" onClick={() => setPanel("search")}>
               <i className="ph-duotone ph-magnifying-glass" />
             </button>
           </div>
 
           {(
             [
-              { id: "lang", icon: "translate", label: "Language", text: "English", dot: null },
-              { id: "bell", icon: "bell", label: "Notifications", text: "Items that need attention are on the dashboard.", dot: "bg-danger" },
-              { id: "mail", icon: "envelope-simple", label: "Messages", text: "No messages yet.", dot: "bg-success" },
+              { id: "lang", icon: "translate", label: "Language", text: "English" },
+              { id: "bell" },
+              { id: "mail", icon: "envelope-simple", label: "Messages", text: "No messages yet." },
             ] as const
-          ).map((m) => (
-            <div key={m.id} className={`header-item relative ${m.id === "lang" ? "hidden lg:flex" : "hidden sm:flex"}`}>
-              <button type="button" className="bg-light border border-border-color rounded-md size-8 flex items-center justify-center relative cursor-pointer" aria-label={m.label} aria-expanded={panel === m.id} onClick={() => setPanel(panel === m.id ? null : m.id)}>
-                <i className={`ph-duotone ph-${m.icon}`} />
-                {m.dot ? <span className={`absolute size-1 rounded-full ${m.dot}`} style={{ top: 5, right: 5 }} /> : null}
-              </button>
-              {panel === m.id ? (
-                <>
-                  <div className="fixed inset-0" onClick={close} />
-                  <div className="absolute bg-white border border-border-color shadow rounded-md p-3 z-[80]" style={{ right: 0, top: "calc(100% + 8px)", width: 220 }}>
-                    <p className="text-sm font-bold text-title mb-1">{m.label}</p>
-                    <p className="text-xs text-default mb-0">{m.text}</p>
-                    {m.id === "bell" ? <Link href="/" onClick={close} className="text-xs text-primary">Open dashboard</Link> : null}
-                  </div>
-                </>
-              ) : null}
-            </div>
-          ))}
+          ).map((m) =>
+            m.id === "bell" ? (
+              <NotificationBell key={m.id} open={panel === "bell"} onToggle={() => setPanel(panel === "bell" ? null : "bell")} onClose={close} />
+            ) : (
+              <div key={m.id} className={`header-item relative ${m.id === "lang" ? "hidden lg:flex" : "hidden sm:flex"}`}>
+                <button type="button" className="bg-light border border-border-color rounded-md size-8 flex items-center justify-center relative cursor-pointer" aria-label={m.label} aria-expanded={panel === m.id} onClick={() => setPanel(panel === m.id ? null : m.id)}>
+                  <i className={`ph-duotone ph-${m.icon}`} />
+                </button>
+                {panel === m.id ? (
+                  <>
+                    <div className="fixed inset-0" onClick={close} />
+                    <div className="absolute bg-white border border-border-color shadow rounded-md p-3 z-[80]" style={{ right: 0, top: "calc(100% + 8px)", width: 220 }}>
+                      <p className="text-sm font-bold text-title mb-1">{m.label}</p>
+                      <p className="text-xs text-default mb-0">{m.text}</p>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            ),
+          )}
 
           <div className="header-item relative ps-3 ms-1 border-s border-border-color">
             <button type="button" className="flex items-center bg-transparent border-0 p-0 cursor-pointer" aria-label="Account menu" aria-expanded={panel === "profile"} onClick={() => setPanel(panel === "profile" ? null : "profile")}>
@@ -157,21 +167,7 @@ export function Topbar({
           </div>
         </div>
       </div>
-      {panel === "search" ? (
-        <div role="dialog" aria-modal="true" aria-label="Search pages" className="fixed inset-0 z-[80] p-3 flex justify-center items-start" style={{ background: "rgba(0,0,0,.45)", height: "100dvh" }} onClick={close} onKeyDown={(e) => e.key === "Escape" && close()}>
-          <div className="w-full bg-white border border-border-color rounded-md p-3" style={{ maxWidth: 460, marginTop: "10vh" }} onClick={(e) => e.stopPropagation()}>
-            <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search pages" aria-label="Search pages" className="w-full px-3 py-2 text-sm border border-border-color rounded-md bg-white mb-2" />
-            <ul className="overflow-y-auto mb-0" style={{ maxHeight: "50vh" }}>
-              {pages.map((p) => (
-                <li key={p.href}>
-                  <Link href={p.href} onClick={close} className="block px-2 py-2 rounded-md text-sm text-gray-900 hover:bg-light">{p.label}</Link>
-                </li>
-              ))}
-              {pages.length === 0 ? <li className="px-2 py-2 text-xs text-default">No page matches that.</li> : null}
-            </ul>
-          </div>
-        </div>
-      ) : null}
+      {panel === "search" ? <SearchDialog navigation={navigation} onClose={close} /> : null}
     </header>
   );
 }

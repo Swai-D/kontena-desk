@@ -1,3 +1,4 @@
+import { AddPanel } from "@/components/ui/AddPanel";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -39,8 +40,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
 
-      <div className="bg-white border border-border-color rounded-md p-4 mb-3">
-        <h2 className="text-lg text-title mb-3">Add a user</h2>
+      <AddPanel title="Add a user" hint="Give a team member their own sign-in">
+        <div>
         <form action={createUser} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-end">
           <input name="name" required placeholder="Full name" aria-label="Full name" className={input} />
           <input name="email" type="email" required placeholder="Email" aria-label="Email" className={input} />
@@ -80,7 +81,8 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             </span>
           ))}
         </div>
-      </div>
+        </div>
+      </AddPanel>
 
       <div className="bg-white border border-border-color rounded-md p-4">
         <div className="overflow-x-auto">

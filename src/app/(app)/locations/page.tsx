@@ -1,3 +1,5 @@
+import { AddPanel } from "@/components/ui/AddPanel";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FlashMessage } from "@/components/ui/FlashMessage";
 import { inputClass } from "@/components/ui/FormFields";
@@ -34,8 +36,8 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
       <FlashMessage ok={ok} error={error} />
 
       {canEdit ? (
-        <div className="bg-white border border-border-color rounded-md p-4 mb-3">
-          <h2 className="text-lg text-title mb-3">Add a location</h2>
+        <AddPanel title="Add a location" hint="Port, depot, ICD or yard">
+          <div>
           <form action={addLocation} className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
             <input name="name" required placeholder="Name, e.g. Kurasini Depot" aria-label="Name" className={inputClass} />
             <input name="area" placeholder="Area, e.g. Temeke" aria-label="Area" className={inputClass} />
@@ -52,12 +54,13 @@ export default async function LocationsPage({ searchParams }: { searchParams: Pr
             </button>
           </form>
           <p className="truck-hint mt-2">Coordinates put the place on the map: in Google Maps, right-click the spot and click the numbers to copy them.</p>
-        </div>
+          </div>
+        </AddPanel>
       ) : null}
 
       <div className="bg-white border border-border-color rounded-md p-4">
         {locations.length === 0 ? (
-          <p className="text-xs text-default mb-0">No locations yet.</p>
+          <EmptyState icon="map-pin">No locations yet.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

@@ -1,3 +1,5 @@
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Metric } from "@/components/ui/Metric";
 import Link from "next/link";
 import { inputClass } from "@/components/ui/FormFields";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -29,7 +31,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader title="Payments" subtitle="Money received from customers" />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">Received in this period</div><div className="text-lg text-title font-semibold">{formatTZS(sum._sum.amount ?? 0)}</div></div>
+        <Metric label="Received in this period" value={<>{formatTZS(sum._sum.amount ?? 0)}</>} icon="money" tone="success" />
         <div className={card}><div className="text-xs text-default mb-1">By method</div>{byMethod.length === 0 ? <span className="text-xs text-default">Nothing received.</span> : byMethod.map((m) => <div key={m.method} className="text-xs text-title flex justify-between"><span>{enumLabel(m.method)}</span><span>{formatTZS(m._sum.amount ?? 0)}</span></div>)}</div>
       </div>
       <div className={card}>
@@ -39,7 +41,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="btn-sm bg-white border border-border-color text-gray-900 cursor-pointer">Filter</button>
           <Link href="/payments" className="text-xs text-default">This month</Link>
         </form>
-        {rows.length === 0 ? <p className="text-xs text-default mb-0">No payments in this period.</p> : (
+        {rows.length === 0 ? <EmptyState icon="money">No payments in this period.</EmptyState> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead><tr className="text-xs text-default border-b border-border-color"><th className={th}>Date</th><th className={th}>Customer</th><th className={th}>Invoice</th><th className={th}>Method</th><th className={th}>Amount</th></tr></thead>
             <tbody>{rows.map((p) => (

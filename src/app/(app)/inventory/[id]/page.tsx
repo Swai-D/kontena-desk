@@ -1,3 +1,4 @@
+import { Metric } from "@/components/ui/Metric";
 import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -40,9 +41,9 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
       />
       <FlashMessage ok={sp.ok} error={sp.error} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <div className={card}><div className="text-xs text-default">On hand</div><div className="text-lg text-title font-semibold">{item.quantity} {item.unit}</div><div className="text-xs text-default">Reorder at {item.reorderLevel || "—"}</div></div>
-        <div className={card}><div className="text-xs text-default">Unit cost (last purchase)</div><div className="text-lg text-title font-semibold">{formatTZS(item.unitCost)}</div></div>
-        <div className={card}><div className="text-xs text-default">Stock value</div><div className="text-lg text-title font-semibold">{formatTZS(item.quantity * item.unitCost)}</div></div>
+        <Metric label="On hand" value={<>{item.quantity} {item.unit}</>} sub={<>Reorder at {item.reorderLevel || "—"}</>} icon="cube" tone="primary" />
+        <Metric label="Unit cost (last purchase)" value={<>{formatTZS(item.unitCost)}</>} icon="tag" tone="info" />
+        <Metric label="Stock value" value={<>{formatTZS(item.quantity * item.unitCost)}</>} icon="money" tone="success" />
       </div>
 
       <div className="flex flex-col gap-4">
