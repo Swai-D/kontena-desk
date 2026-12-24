@@ -408,15 +408,15 @@ model Payment {
 
 /// A customer credit applied against an invoice balance; never changes invoices.total.
 model CreditNote {
-  id        String    @id @default(cuid())
-  number    String    @unique
-  invoiceId String
-  amount    Int
-  reason    String
-  issuedAt  DateTime  @default(now())
-  voidedAt  DateTime?
+  id         String    @id @default(cuid())
+  number     String    @unique
+  invoiceId  String
+  amount     Int
+  reason     String
+  issuedAt   DateTime  @default(now())
+  voidedAt   DateTime?
   voidReason String?
-  createdAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
@@ -534,4 +534,32 @@ model AuditLog {
   @@index([createdAt])
   @@index([action])
   @@index([userId])
+}
+
+/// The AI advisor's settings. One row (id 1): `data` holds the choices, `keys` holds API keys, encrypted.
+model AiSettings {
+  id        Int      @id @default(1)
+  data      Json     @default("{}")
+  keys      Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+/// One request to the AI provider, kept for the usage page and the limits. Never holds the question or the answer.
+model AiRun {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  userId    String?
+  /// "test" or "chat"
+  kind      String
+  provider  String
+  model     String
+  ok        Boolean  @default(true)
+  error     String?
+  tokensIn  Int?
+  tokensOut Int?
+  ms        Int?
+  toolCalls Int      @default(0)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
 }

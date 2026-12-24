@@ -42,4 +42,5 @@ export const auditGroups: Record<string, string> = {
   inventory: "Inventory",
   maintenance: "Maintenance",
   import: "Data import",
+  ai: "AI assistant",
 };

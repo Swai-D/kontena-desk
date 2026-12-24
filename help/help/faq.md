@@ -72,3 +72,5 @@ order: 4
 **I forgot my password.** Ask the Owner to reset it ([Cannot sign in](help:help/cannot-sign-in)).
 
 **Who changed this price?** The Owner can read the [Activity Log](help:account-and-settings/activity-log).
+
+**Where do I set up the AI assistant?** The Owner opens **Settings > AI Assistant**. See [AI Assistant settings](help:account-and-settings/ai-settings).

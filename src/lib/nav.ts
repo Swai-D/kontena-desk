@@ -90,6 +90,7 @@ export const navigation: NavSection[] = [
           { label: "Users", href: "/settings/users" },
           { label: "Import Data", href: "/settings/import" },
           { label: "Activity Log", href: "/settings/audit" },
+          { label: "AI Assistant", href: "/settings/ai" },
         ],
       },
       { label: "Help", href: "/help", icon: "lifebuoy" },
