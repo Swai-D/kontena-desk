@@ -24,6 +24,9 @@ You need an account with an AI provider and an **API key** (a long secret code).
 - **Who can use the assistant**: tick the roles. Owner is always included. Drivers can never use it. Each person only gets answers from data their own role may see.
 - **Instructions for the assistant**: the rules it follows. **Reset to the recommended instructions** puts the original text back.
 
+## Chat
+Once a key is saved and your role is ticked, people open **AI Advisor** in the sidebar. See [AI Advisor](help:getting-started/ai-advisor).
+
 ## Remove a key
 Press **Remove the saved key for ...** and confirm. The assistant stops working with that provider until a new key is pasted.
 

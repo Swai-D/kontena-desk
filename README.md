@@ -74,7 +74,11 @@ After 15 minutes with no mouse, keyboard, scroll or touch, the app locks itself 
 
 ## AI assistant settings
 
-Owners choose the AI provider and model in **Settings > AI Assistant**. API keys are stored encrypted (AES-256-GCM) in the database; the unlock secret is the `AI_KEY_SECRET` environment variable (at least 32 random characters, e.g. `openssl rand -base64 36`). **Add it to Railway Variables before saving a key.** Without it the page refuses to save a key. If the secret is changed later, saved keys can no longer be read and must be pasted again. For tests, `AI_BASE_<PROVIDER>` (e.g. `AI_BASE_OPENAI`) points a provider at a mock server. The chat itself comes in a following change.
+Owners choose the AI provider and model in **Settings > AI Assistant**. API keys are stored encrypted (AES-256-GCM) in the database; the unlock secret is the `AI_KEY_SECRET` environment variable (at least 32 random characters, e.g. `openssl rand -base64 36`). **Add it to Railway Variables before saving a key.** Without it the page refuses to save a key. If the secret is changed later, saved keys can no longer be read and must be pasted again. For tests, `AI_BASE_<PROVIDER>` (e.g. `AI_BASE_OPENAI`) points a provider at a mock server. 
+
+### AI Advisor (chat)
+
+People open **AI Advisor** in the sidebar and ask questions. The model calls read-only tools (`src/lib/ai/tools.ts`) to read the company's data. Every tool belongs to one app page and is offered only to roles that `canAccess` that page; the server re-checks this when a tool is run, so a model asking for a forbidden tool gets a refusal. Tool results never include phone numbers, emails, tax numbers or licence numbers. Conversations are saved per person (`AiConversation`, `AiMessage`) and are only ever read or deleted with the owner's own user id. Only questions and answers are stored, never the tool data. Adding a tool: add it to `TOOLS`, give it a page `path`, and add its label to `TOOL_LABELS`.
 
 ## Data model notes
 

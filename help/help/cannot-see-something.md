@@ -20,6 +20,7 @@ Pages and buttons depend on your **role**. If something is missing, your role do
 | Maintenance | Yes | Yes | No | No | Yes |
 | Invoices, Payments, Expenses, Payroll, Cash Flow | Yes | Yes | No | Yes | No |
 | Inventory | Yes | Yes | No | No | Yes |
+| AI Advisor (if the Owner turned it on for the role) | Yes | Yes | Yes | Yes | Yes |
 | Reports | All | All | Daily Operations, Staff Daily | Sales, Expenses, Profit | Inventory |
 | Users, Activity Log, AI Assistant settings | Yes | No | No | No | No |
 

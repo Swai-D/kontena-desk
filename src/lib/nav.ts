@@ -13,7 +13,10 @@ export type NavSection = { title: string; items: NavItem[] };
 export const navigation: NavSection[] = [
   {
     title: "Main",
-    items: [{ label: "Dashboard", href: "/", icon: "squares-four" }],
+    items: [
+      { label: "Dashboard", href: "/", icon: "squares-four" },
+      { label: "AI Advisor", href: "/assistant", icon: "sparkle" },
+    ],
   },
   {
     title: "My work",

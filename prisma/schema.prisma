@@ -38,7 +38,8 @@ model User {
   employeeId String?   @unique
   employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
 
-  sessions Session[]
+  sessions        Session[]
+  aiConversations AiConversation[]
 }
 
 // Browser sessions. The cookie holds a random token; only its SHA-256 hash is stored.
@@ -562,4 +563,33 @@ model AiRun {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+}
+
+/// A chat with the AI advisor. Private to the person who started it.
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  /// "user" or "assistant"
+  role           String
+  content        String
+  /// Names of the data tools the assistant looked at to write this answer.
+  toolsUsed      String[]
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }

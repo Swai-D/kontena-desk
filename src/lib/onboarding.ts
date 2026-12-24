@@ -27,12 +27,14 @@ const STEPS: StepDef[] = [
   { key: "payment", title: "Record a payment", hint: "When a customer pays an invoice, record it.", href: "/payments", guide: "money/payments" },
   { key: "expense", title: "Record an expense", hint: "Fuel, repairs, tolls and other costs.", href: "/expenses", guide: "money/expenses" },
   { key: "inventory", title: "Add your stock items", hint: "Tyres, oil and spare parts you keep.", href: "/inventory/new", guide: "stock-and-reports/inventory" },
+  { key: "ai", title: "Set up the AI Advisor (optional)", hint: "Choose an AI model and save its key so the team can ask business questions.", href: "/settings/ai", guide: "account-and-settings/ai-settings", optional: true },
 ];
 
 export async function getChecklist(user: { id: string; role: UserRole }): Promise<Checklist> {
-  const [me, locations, customers, rates, trucks, staff, driverLogins, team, tracking, job, delivered, invoice, payment, expense, inventory] =
+  const [me, aiRow, locations, customers, rates, trucks, staff, driverLogins, team, tracking, job, delivered, invoice, payment, expense, inventory] =
     await Promise.all([
       db.user.findUnique({ where: { id: user.id }, select: { checklistHidden: true } }),
+      db.aiSettings.findUnique({ where: { id: 1 }, select: { keys: true } }),
       db.location.count(),
       db.customer.count(),
       db.routeRate.count(),
@@ -63,6 +65,7 @@ export async function getChecklist(user: { id: string; role: UserRole }): Promis
     payment: payment > 0,
     expense: expense > 0,
     inventory: inventory > 0,
+    ai: Object.keys((aiRow?.keys ?? {}) as object).length > 0,
   };
   const steps = STEPS.filter((s) => canAccess(user.role, s.href)).map((s) => ({ ...s, done: !!doneBy[s.key] }));
   const done = steps.filter((s) => s.done).length;

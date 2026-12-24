@@ -1,10 +1,10 @@
 ---
 title: The getting-started checklist
-summary: The Getting started card on the Dashboard, its 14 steps, and how to hide or show it.
+summary: The Getting started card on the Dashboard, its 15 steps, and how to hide or show it.
 keywords: getting started, checklist, onboarding, first steps, setup, dismiss, show checklist, progress
 order: 5
 ---
-The **Getting started** card sits at the top of the Dashboard. It lists the first things to set up in a new company, with a progress bar and "3 of 14 done".
+The **Getting started** card sits at the top of the Dashboard. It lists the first things to set up in a new company, with a progress bar and "3 of 15 done".
 
 ## How it works
 - Steps **tick themselves** when the work exists. Nobody ticks anything by hand.
@@ -12,7 +12,7 @@ The **Getting started** card sits at the top of the Dashboard. It lists the firs
 - You only see the steps for pages your role can open.
 - When every step is done the card says **You are all set**.
 
-## The 14 steps
+## The 15 steps
 1. **Add your locations**: ports, depots and yards ([Locations](help:customers-and-prices/locations)).
 2. **Add your first customer** ([Customers](help:customers-and-prices/customers)).
 3. **Set your route prices** ([Route rates](help:customers-and-prices/route-rates)).
@@ -27,6 +27,7 @@ The **Getting started** card sits at the top of the Dashboard. It lists the firs
 12. **Record a payment** ([Payments](help:money/payments)).
 13. **Record an expense** ([Expenses](help:money/expenses)).
 14. **Add your stock items** ([Inventory](help:stock-and-reports/inventory)).
+15. **Set up the AI Advisor (optional)**: the Owner chooses a model and saves its key ([AI Assistant settings](help:account-and-settings/ai-settings)). Only the Owner sees this step.
 
 ## Hide it and show it again
 Press **Dismiss** to hide the card. This hides it for you only. To bring it back, open **Help** and press **Show the getting-started checklist**, or press the small link on the Dashboard.
