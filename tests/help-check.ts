@@ -39,7 +39,7 @@ const dirs = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true })
 const pages = dirs("src/app/(app)").map((d) => d.replace("src/app/(app)", "").replace(/\[[^\]]+\]/g, "x") || "/").filter((p) => !p.includes("[...") && !p.includes("...slug") && p !== "/forbidden");
 ok("every app page opens a real guide", pages.every((p) => has(guideForPath(p))), pages.filter((p) => !has(guideForPath(p))));
 const steps = [...fs.readFileSync("src/lib/onboarding.ts", "utf8").matchAll(/guide: "([^"]+)"/g)].map((m) => m[1]);
-ok("every checklist step has a guide button target", steps.length === 14 && steps.every(has), steps.filter((s) => !has(s)));
+ok("every checklist step has a guide button target", steps.length === 15 && steps.every(has), steps.filter((s) => !has(s)));
 ok("access paths in guides are real pages", all.every((g) => !g.access || pages.some((p) => p === g.access || p.startsWith(g.access + "/"))), all.filter((g) => g.access && !pages.some((p) => p === g.access || p.startsWith(g.access + "/"))).map(guideKey));
 ok("the checklist, lock screen and roles are explained", ["getting-started/getting-started-checklist", "account-and-settings/lock-screen", "getting-started/roles-and-access", "help/faq", "help/glossary"].every(has));
 

@@ -9,7 +9,7 @@ Kontena Desk runs your empty-container haulage in Dar es Salaam: the jobs, the t
 ## The sidebar
 The menu on the left has these sections. You only see the pages your role can open ([Roles and access](help:getting-started/roles-and-access)).
 
-- **Main**: the **Dashboard**, your day at a glance.
+- **Main**: the **Dashboard**, your day at a glance, and the **AI Advisor**, where you ask questions about the business.
 - **Operations**: **Jobs**, **Customers**, **Locations** and **Route Rates**.
 - **Fleet & People**: **Trucks**, **Live Tracking**, **Drivers & Staff**, **Attendance** and **Maintenance**.
 - **Finance**: **Invoices**, **Payments**, **Expenses**, **Payroll** and **Cash Flow**.

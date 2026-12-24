@@ -74,3 +74,7 @@ order: 4
 **Who changed this price?** The Owner can read the [Activity Log](help:account-and-settings/activity-log).
 
 **Where do I set up the AI assistant?** The Owner opens **Settings > AI Assistant**. See [AI Assistant settings](help:account-and-settings/ai-settings).
+
+**Can the AI Advisor see everything?** No. It only reads data your own role may open, and it cannot change anything. See [AI Advisor](help:getting-started/ai-advisor).
+
+**Can other people read my AI chats?** No. Each person's chats are private to them, and you can delete your own.

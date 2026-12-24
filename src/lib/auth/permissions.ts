@@ -6,6 +6,7 @@ import type { UserRole } from "@/generated/prisma/client";
  */
 const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
   DISPATCHER: [
+    "/assistant",
     "/jobs",
     "/customers",
     "/rates",
@@ -17,6 +18,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/reports/staff-daily",
   ],
   ACCOUNTANT: [
+    "/assistant",
     "/customers",
     "/rates",
     "/invoices",
@@ -28,7 +30,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/reports/expenses",
     "/reports/profit",
   ],
-  STORE_KEEPER: ["/inventory", "/maintenance", "/reports/inventory"],
+  STORE_KEEPER: ["/assistant", "/inventory", "/maintenance", "/reports/inventory"],
   DRIVER: ["/driver"],
 };
 

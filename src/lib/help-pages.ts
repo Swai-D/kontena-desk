@@ -34,6 +34,7 @@ export const PAGE_GUIDES: [RegExp, string][] = [
   [/^\/settings\/account/, "account-and-settings/my-account"],
   [/^\/settings\/users/, "account-and-settings/users-and-roles"],
   [/^\/settings\/audit/, "account-and-settings/activity-log"],
+  [/^\/assistant/, "getting-started/ai-advisor"],
   [/^\/settings\/ai/, "account-and-settings/ai-settings"],
   [/^\/settings/, "account-and-settings/my-account"],
   [/^\/help/, "help/faq"],
