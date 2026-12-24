@@ -70,6 +70,7 @@ export const navigation: NavSection[] = [
         children: [
           { label: "Sales Report", href: "/reports/sales" },
           { label: "Expenses Report", href: "/reports/expenses" },
+          { label: "Profit Report", href: "/reports/profit" },
           { label: "Inventory Report", href: "/reports/inventory" },
           { label: "Staff Daily Report", href: "/reports/staff-daily" },
           { label: "Daily Operations", href: "/reports/daily-operations" },

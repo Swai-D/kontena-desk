@@ -9,6 +9,7 @@ const reports = [
   { href: "/reports/daily-operations", title: "Daily operations", icon: "calendar-check", text: "What moved today: jobs, trucks, money in and out, and what needs attention." },
   { href: "/reports/staff-daily", title: "Staff daily", icon: "users-three", text: "Who was at work and how many trips each driver delivered." },
   { href: "/reports/sales", title: "Sales", icon: "chart-line-up", text: "Revenue by customer, route and truck, invoiced versus collected." },
+  { href: "/reports/profit", title: "Profit", icon: "trend-up", text: "What each truck earned after trip pay, fuel and its other costs." },
   { href: "/reports/expenses", title: "Expenses", icon: "gas-pump", text: "Spending by category, truck and payment method, with fuel figures." },
   { href: "/cashflow", title: "Cash flow", icon: "money", text: "Money received and paid out, month by month." },
   { href: "/reports/inventory", title: "Inventory", icon: "cube", text: "Stock on hand, value, what came in and went out." },

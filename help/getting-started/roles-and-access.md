@@ -11,7 +11,7 @@ Every person has one role. The role decides which pages appear in the sidebar an
 | **Owner** | Everything, including users and the Activity Log |
 | **Manager** | Everything except user management and the Activity Log |
 | **Dispatcher** | Jobs, customers, locations, trucks, live tracking, attendance, Daily Operations and Staff Daily reports |
-| **Accountant** | Customers, route rates, invoices, payments, expenses, payroll, cash flow, Sales and Expenses reports |
+| **Accountant** | Customers, route rates, invoices, payments, expenses, payroll, cash flow, Sales, Expenses and Profit reports |
 | **Store keeper** | Inventory, maintenance, Inventory report |
 | **Driver** | Only **My jobs**: start and deliver their own trips |
 
