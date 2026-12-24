@@ -42,6 +42,50 @@ export async function salesData(r: Range) {
   };
 }
 
+/**
+ * Profit per truck: revenue of its delivered jobs, minus the driver trip pay on those jobs,
+ * minus the costs recorded against that truck (fuel first, then repairs, tyres and so on).
+ * Costs with no truck (office, salaries) are not included. Salaries are paid through Payroll.
+ */
+export async function profitData(r: Range) {
+  const [jobs, costs] = await Promise.all([
+    db.job.findMany({
+      where: { status: "DELIVERED", deliveredAt: { gte: r.start, lt: r.end } },
+      include: { pickup: true, dropoff: true, truck: true },
+    }),
+    db.expense.findMany({ where: { date: { gte: r.start, lt: r.end }, truckId: { not: null }, category: { not: "SALARIES" } }, include: { truck: true } }),
+  ]);
+  type Row = { name: string; trips: number; revenue: number; tripPay: number; fuel: number; litres: number; otherCosts: number };
+  const trucks = new Map<string, Row>();
+  const row = (name: string): Row => {
+    const g = trucks.get(name) ?? { name, trips: 0, revenue: 0, tripPay: 0, fuel: 0, litres: 0, otherCosts: 0 };
+    trucks.set(name, g);
+    return g;
+  };
+  for (const j of jobs) {
+    const g = row(j.truck?.plateNumber ?? "No truck");
+    g.trips += 1;
+    g.revenue += j.price + j.extraCharges;
+    g.tripPay += j.driverTripPay;
+  }
+  for (const e of costs) {
+    const g = row(e.truck!.plateNumber);
+    if (e.category === "FUEL") { g.fuel += e.amount; g.litres += e.litres ?? 0; } else g.otherCosts += e.amount;
+  }
+  const profit = (g: Row) => g.revenue - g.tripPay - g.fuel - g.otherCosts;
+  const byTruck = [...trucks.values()].map((g) => ({ ...g, profit: profit(g) })).sort((a, b) => b.profit - a.profit);
+  const routes = new Map<string, { name: string; trips: number; revenue: number; tripPay: number }>();
+  for (const j of jobs) {
+    const name = `${j.pickup.name} → ${j.dropoff.name}`;
+    const g = routes.get(name) ?? { name, trips: 0, revenue: 0, tripPay: 0 };
+    g.trips += 1; g.revenue += j.price + j.extraCharges; g.tripPay += j.driverTripPay;
+    routes.set(name, g);
+  }
+  const byRoute = [...routes.values()].map((g) => ({ ...g, margin: g.revenue - g.tripPay })).sort((a, b) => b.margin - a.margin);
+  const sum = (k: "trips" | "revenue" | "tripPay" | "fuel" | "litres" | "otherCosts" | "profit") => byTruck.reduce((n, g) => n + g[k], 0);
+  return { byTruck, byRoute, totals: { trips: sum("trips"), revenue: sum("revenue"), tripPay: sum("tripPay"), fuel: sum("fuel"), litres: sum("litres"), otherCosts: sum("otherCosts"), profit: sum("profit") } };
+}
+
 export async function expensesData(r: Range) {
   const rows = await db.expense.findMany({ where: { date: { gte: r.start, lt: r.end } }, include: { truck: true, employee: true }, orderBy: { date: "asc" } });
   const total = rows.reduce((n, e) => n + e.amount, 0);

@@ -26,6 +26,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/cashflow",
     "/reports/sales",
     "/reports/expenses",
+    "/reports/profit",
   ],
   STORE_KEEPER: ["/inventory", "/maintenance", "/reports/inventory"],
   DRIVER: ["/driver"],

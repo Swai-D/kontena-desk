@@ -60,6 +60,10 @@ order: 4
 ## Stock and reports
 **How do I record tyres I bought?** **Receive stock**, and tick **Record the purchase as an expense** ([Inventory](help:stock-and-reports/inventory)).
 
+**Which truck makes the most money?** Open the Profit report; the best truck is first ([Profit report](help:stock-and-reports/profit-report)).
+
+**Why does a truck show no fuel in the Profit report?** The fuel expense was not recorded against that truck. Choose the truck when you record fuel.
+
 **Can I download a report?** Sales, expenses and cash flow have **Download CSV** ([Reports](help:stock-and-reports/reports-overview)).
 
 ## Account

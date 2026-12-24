@@ -26,6 +26,7 @@ export const PAGE_GUIDES: [RegExp, string][] = [
   [/^\/inventory/, "stock-and-reports/inventory"],
   [/^\/reports\/sales/, "stock-and-reports/sales-report"],
   [/^\/reports\/expenses/, "stock-and-reports/expenses-report"],
+  [/^\/reports\/profit/, "stock-and-reports/profit-report"],
   [/^\/reports\/inventory/, "stock-and-reports/inventory-report"],
   [/^\/reports\/staff-daily/, "stock-and-reports/staff-daily-report"],
   [/^\/reports\/daily-operations/, "stock-and-reports/daily-operations-report"],
