@@ -3,7 +3,7 @@ import type { UserRole } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { canAccess } from "@/lib/auth/permissions";
 
-export type ChecklistStep = { key: string; title: string; hint: string; href: string; done: boolean; optional?: boolean };
+export type ChecklistStep = { key: string; title: string; hint: string; href: string; guide: string; done: boolean; optional?: boolean };
 export type Checklist = { hidden: boolean; steps: ChecklistStep[]; done: number; total: number; percent: number };
 
 type StepDef = Omit<ChecklistStep, "done">;
@@ -13,20 +13,20 @@ type StepDef = Omit<ChecklistStep, "done">;
  * database, so nobody ticks anything by hand. A person only sees the steps for pages their role can open.
  */
 const STEPS: StepDef[] = [
-  { key: "locations", title: "Add your locations", hint: "The ports, depots and yards you collect from or deliver to.", href: "/locations" },
-  { key: "customers", title: "Add your first customer", hint: "A shipping line, depot or clearing agent you haul for.", href: "/customers" },
-  { key: "rates", title: "Set your route prices", hint: "The fixed price for each route and container size.", href: "/rates" },
-  { key: "trucks", title: "Add your trucks", hint: "Plate number, make and status of every truck.", href: "/trucks" },
-  { key: "staff", title: "Add your drivers and staff", hint: "Their pay: monthly salary and pay per trip.", href: "/staff" },
-  { key: "driverLogins", title: "Give drivers their own login", hint: "So each driver can start and deliver trips on a phone.", href: "/settings/users" },
-  { key: "team", title: "Add your team members", hint: "Create their logins and choose their roles.", href: "/settings/users" },
-  { key: "tracking", title: "Link a GPS tracker to a truck (optional)", hint: "Only needed for the Live Tracking map.", href: "/trucks", optional: true },
-  { key: "job", title: "Create your first job", hint: "Pick the customer, the route and the container.", href: "/jobs/new" },
-  { key: "delivered", title: "Deliver a job", hint: "Assign a truck and driver, then mark the job delivered.", href: "/jobs" },
-  { key: "invoice", title: "Create your first invoice", hint: "Bill a customer for delivered jobs.", href: "/invoices/new" },
-  { key: "payment", title: "Record a payment", hint: "When a customer pays an invoice, record it.", href: "/payments" },
-  { key: "expense", title: "Record an expense", hint: "Fuel, repairs, tolls and other costs.", href: "/expenses" },
-  { key: "inventory", title: "Add your stock items", hint: "Tyres, oil and spare parts you keep.", href: "/inventory/new" },
+  { key: "locations", title: "Add your locations", hint: "The ports, depots and yards you collect from or deliver to.", href: "/locations", guide: "customers-and-prices/locations" },
+  { key: "customers", title: "Add your first customer", hint: "A shipping line, depot or clearing agent you haul for.", href: "/customers", guide: "customers-and-prices/customers" },
+  { key: "rates", title: "Set your route prices", hint: "The fixed price for each route and container size.", href: "/rates", guide: "customers-and-prices/route-rates" },
+  { key: "trucks", title: "Add your trucks", hint: "Plate number, make and status of every truck.", href: "/trucks", guide: "fleet-and-people/add-a-truck" },
+  { key: "staff", title: "Add your drivers and staff", hint: "Their pay: monthly salary and pay per trip.", href: "/staff", guide: "fleet-and-people/drivers-and-staff" },
+  { key: "driverLogins", title: "Give drivers their own login", hint: "So each driver can start and deliver trips on a phone.", href: "/settings/users", guide: "account-and-settings/users-and-roles" },
+  { key: "team", title: "Add your team members", hint: "Create their logins and choose their roles.", href: "/settings/users", guide: "account-and-settings/users-and-roles" },
+  { key: "tracking", title: "Link a GPS tracker to a truck (optional)", hint: "Only needed for the Live Tracking map.", href: "/trucks", guide: "jobs/live-tracking", optional: true },
+  { key: "job", title: "Create your first job", hint: "Pick the customer, the route and the container.", href: "/jobs/new", guide: "jobs/create-a-job" },
+  { key: "delivered", title: "Deliver a job", hint: "Assign a truck and driver, then mark the job delivered.", href: "/jobs", guide: "jobs/the-job-page" },
+  { key: "invoice", title: "Create your first invoice", hint: "Bill a customer for delivered jobs.", href: "/invoices/new", guide: "money/create-an-invoice" },
+  { key: "payment", title: "Record a payment", hint: "When a customer pays an invoice, record it.", href: "/payments", guide: "money/payments" },
+  { key: "expense", title: "Record an expense", hint: "Fuel, repairs, tolls and other costs.", href: "/expenses", guide: "money/expenses" },
+  { key: "inventory", title: "Add your stock items", hint: "Tyres, oil and spare parts you keep.", href: "/inventory/new", guide: "stock-and-reports/inventory" },
 ];
 
 export async function getChecklist(user: { id: string; role: UserRole }): Promise<Checklist> {
