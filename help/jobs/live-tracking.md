@@ -18,6 +18,9 @@ access: /tracking
 - Each truck needs its **GPS tracker ID** on the truck record, or the same plate number the provider uses ([Add a truck](help:fleet-and-people/add-a-truck)).
 - Places need coordinates to show on the map ([Locations](help:customers-and-prices/locations)).
 
+## Connecting Traccar (Owner or the person who manages the server)
+Live Tracking works with **Traccar**, a tracker service that supports most low-cost GPS devices. On the server, set `TRACKING_PROVIDER` to `traccar`, `TRACKING_API_URL` to your Traccar address and `TRACKING_API_KEY` to an access token from Traccar (**Account > Token**). Then, for each truck, either copy the device's **Identifier** into the truck's **GPS tracker ID**, or name the device in Traccar exactly like the truck's plate number. Positions refresh about every 15 seconds. If Traccar is unreachable the page says "Could not get positions from the GPS provider. Trying again shortly." and trucks show no position until it recovers.
+
 ## Messages
 - "Live updates stopped. Check your connection or sign in again."
 - "No active or delivered job today."

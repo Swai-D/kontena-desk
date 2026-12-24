@@ -95,8 +95,8 @@ People open **AI Advisor** in the sidebar and ask questions. The model calls rea
 
 | Variable | Meaning |
 | --- | --- |
-| `TRACKING_PROVIDER` | `http`, `demo` or `off`. If empty, development uses clearly labelled invented positions and production has no positions |
-| `TRACKING_API_URL`, `TRACKING_API_KEY` | GPS provider endpoint and bearer key (`http` only); the response format and adapter are in `src/lib/tracking/http-provider.ts` |
+| `TRACKING_PROVIDER` | `traccar`, `http`, `demo` or `off`. If empty, development uses clearly labelled invented positions and production has no positions |
+| `TRACKING_API_URL`, `TRACKING_API_KEY` | For `traccar`: the Traccar server address (e.g. `https://server.traccar.org`) and an access token made in Traccar under Account > Token. For `http`: GPS provider endpoint and bearer key; the response format and adapter are in `src/lib/tracking/http-provider.ts` |
 | `TRACKING_SPEED_LIMIT_KMH` | Over-speed warning threshold; defaults to 80 |
 | `TRACKING_TILE_URL` | Optional map tile URL. Defaults to OpenStreetMap's public server; review its [usage policy](https://operations.osmfoundation.org/policies/tiles/) before production use |
 
@@ -104,7 +104,7 @@ People open **AI Advisor** in the sidebar and ask questions. The model calls rea
 
 Google Maps is optional. In Google Cloud, enable billing, **Maps JavaScript API**, and **Routes API**; create a JavaScript map ID; then set `GOOGLE_MAPS_API_KEY` and `GOOGLE_MAPS_MAP_ID`. Restrict the key to your site's HTTP referrers and those APIs, and set a budget alert. The browser must receive the key. Without it, the app uses OpenStreetMap and shows a straight line instead of a road route. Routes are for ordinary driving and do not account for truck restrictions.
 
-The GPS adapter currently expects a bearer-authenticated HTTP endpoint returning an array (or `{ "data": [...] }`) with `deviceId`, optional `plate`, `lat`, `lng`, `speed`, `heading`, and `timestamp`. Adapt the server-only `src/lib/tracking/http-provider.ts` to the GPS vendor's actual API. Until that is configured, production tracking is off; do not use demo positions as real vehicle locations.
+**Traccar (recommended)** is built in: set `TRACKING_PROVIDER=traccar`. Device **Identifier** (the tracker's IMEI) goes in the truck's GPS tracker ID, or name the device in Traccar with the truck's plate number. Traccar reports speed in knots; the adapter converts to km/h. Traccar 6.1 and newer accept the token directly; older servers are handled by exchanging the token for a session. The generic `http` adapter currently expects a bearer-authenticated HTTP endpoint returning an array (or `{ "data": [...] }`) with `deviceId`, optional `plate`, `lat`, `lng`, `speed`, `heading`, and `timestamp`. Adapt the server-only `src/lib/tracking/http-provider.ts` to the GPS vendor's actual API. Until that is configured, production tracking is off; do not use demo positions as real vehicle locations.
 
 ## Deploy on Railway
 
