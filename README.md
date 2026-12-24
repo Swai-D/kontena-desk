@@ -72,6 +72,10 @@ After 15 minutes with no mouse, keyboard, scroll or touch, the app locks itself 
 - Set `IDLE_LOCK_SECONDS` (at least 10) to change the time. Leave it empty for 15 minutes.
 - Unsaved typing in a half-filled form is lost when the screen locks.
 
+## AI assistant settings
+
+Owners choose the AI provider and model in **Settings > AI Assistant**. API keys are stored encrypted (AES-256-GCM) in the database; the unlock secret is the `AI_KEY_SECRET` environment variable (at least 32 random characters, e.g. `openssl rand -base64 36`). **Add it to Railway Variables before saving a key.** Without it the page refuses to save a key. If the secret is changed later, saved keys can no longer be read and must be pasted again. For tests, `AI_BASE_<PROVIDER>` (e.g. `AI_BASE_OPENAI`) points a provider at a mock server. The chat itself comes in a following change.
+
 ## Data model notes
 
 - **Money** is whole Tanzanian shillings in `Int` columns.

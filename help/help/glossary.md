@@ -33,4 +33,5 @@ order: 5
 | **SKU / code** | A short unique code for a stock item |
 | **Role** | What a person may open and change ([Roles and access](help:getting-started/roles-and-access)) |
 | **Lock screen** | The screen shown after 15 minutes idle ([Lock screen](help:account-and-settings/lock-screen)) |
+| **API key** | A secret code from an AI provider that lets the system use its model. Kept encrypted; only the last 4 characters are shown |
 | **Activity Log** | The Owner's record of who changed what |
