@@ -22,7 +22,7 @@ Pages and buttons depend on your **role**. If something is missing, your role do
 | Inventory | Yes | Yes | No | No | Yes |
 | AI Advisor (if the Owner turned it on for the role) | Yes | Yes | Yes | Yes | Yes |
 | Reports | All | All | Daily Operations, Staff Daily | Sales, Expenses, Profit | Inventory |
-| Users, Activity Log, AI Assistant settings | Yes | No | No | No | No |
+| Users, Activity Log, AI Assistant settings, System Status | Yes | No | No | No | No |
 
 Drivers see only **My jobs**. Everyone can open **My Account** and **Help**.
 

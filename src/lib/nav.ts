@@ -94,6 +94,7 @@ export const navigation: NavSection[] = [
           { label: "Import Data", href: "/settings/import" },
           { label: "Activity Log", href: "/settings/audit" },
           { label: "AI Assistant", href: "/settings/ai" },
+          { label: "System Status", href: "/settings/system" },
         ],
       },
       { label: "Help", href: "/help", icon: "lifebuoy" },

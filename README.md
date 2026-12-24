@@ -141,6 +141,24 @@ Notes:
 - Google Fonts and (without a Google key) OpenStreetMap tiles are loaded by the browser from the internet.
 - Prices are whole Tanzanian shillings; dates and "today" use Dar es Salaam time.
 
+## Before you go live
+
+Open **Settings > System Status** (owner only) after every deploy. It checks the things below and says what to fix. The app cannot check backups, so do that one yourself.
+
+1. **Backups on, and a restore tested.** Railway > Postgres > Backups. Restore one into a throw-away database and open the app against it.
+2. **HTTPS only.** Use the `https://` Railway or custom-domain address. The app already sends HSTS and secure cookies in production.
+3. **First owner.** Sign in, then delete `OWNER_PASSWORD` from the Variables. Add a **second owner** so one lost password does not lock you out.
+4. **No sample data.** `db:seed` refuses to run in production. Anything called "Sample ..." was added by hand: remove it.
+5. **One instance.** The login throttle is in memory. Keep one Railway replica.
+6. **AI Advisor** (optional): set `AI_KEY_SECRET` before saving a key. Keep a copy of it somewhere safe; if it is lost, keys must be pasted again.
+7. **GPS** (optional): `TRACKING_PROVIDER=traccar` with the Traccar address and token. Never leave demo positions on in production.
+8. **Real data in:** locations, customers, route rates, trucks, staff, then users and roles. The Getting started checklist on the Dashboard walks through it.
+
+Security notes:
+
+- Sessions are random tokens stored hashed; cookies are `HttpOnly`, `SameSite=Lax` and `Secure` in production. Server actions check the role on the server, not only in the menu. Passwords use scrypt. Failed sign-ins are throttled; the screen locks when idle.
+- `npm audit` currently lists 4 high findings, all under the Prisma command-line tool (`prisma` > `@prisma/config` > `effect`, and the unused MySQL driver `mysql2`). They are build and deploy tools, not code that handles web requests, and the only fix offered is a major Prisma upgrade (8.x). Revisit when upgrading Prisma.
+
 ## Mirror main to dnative-hash
 
 The `Mirror main to dnative-hash` GitHub Actions workflow pushes each update to `Swai-D/kontena-desk`'s `main` branch to `dnative-hash/kontena-desk`'s `main` branch. It uses a normal fast-forward push and will fail rather than overwrite unrelated commits on the destination.

@@ -8,8 +8,8 @@ Every person has one role. The role decides which pages appear in the sidebar an
 
 | Role | Can use |
 |---|---|
-| **Owner** | Everything, including users, the Activity Log and AI Assistant settings |
-| **Manager** | Everything except user management, the Activity Log and AI Assistant settings |
+| **Owner** | Everything, including users, the Activity Log, AI Assistant settings and System Status |
+| **Manager** | Everything except user management, the Activity Log, AI Assistant settings and System Status |
 | **Dispatcher** | Jobs, customers, locations, trucks, live tracking, attendance, Daily Operations and Staff Daily reports |
 | **Accountant** | Customers, route rates, invoices, payments, expenses, payroll, cash flow, Sales, Expenses and Profit reports |
 | **Store keeper** | Inventory, maintenance, Inventory report |

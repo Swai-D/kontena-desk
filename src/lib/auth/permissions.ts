@@ -35,7 +35,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
 };
 
 /** Owners can do everything; managers can do everything except manage users. */
-const managerDenied = ["/settings/users", "/settings/audit", "/settings/ai"];
+const managerDenied = ["/settings/users", "/settings/audit", "/settings/ai", "/settings/system"];
 
 const matches = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
 
