@@ -4,25 +4,26 @@ import { startOfDay } from "@/lib/format";
 import { point } from "@/lib/geo";
 import { demoPositions } from "./demo-provider";
 import { fetchFromVendor } from "./http-provider";
+import { fetchFromTraccar } from "./traccar-provider";
 import type { Position, TrackingSnapshot } from "./types";
 
 /**
- * TRACKING_PROVIDER: "http" (the GPS company), "demo" (invented) or "off".
+ * TRACKING_PROVIDER: "traccar" (Traccar server), "http" (any other GPS company), "demo" (invented) or "off".
  * Left empty it is "demo" in development and "off" in production, so invented
  * positions never appear on a live system by accident.
  */
-function provider(): "http" | "demo" | "off" {
+function provider(): "http" | "traccar" | "demo" | "off" {
   const v = process.env.TRACKING_PROVIDER;
-  if (v === "http" || v === "demo" || v === "off") return v;
+  if (v === "http" || v === "traccar" || v === "demo" || v === "off") return v;
   return process.env.NODE_ENV === "production" ? "off" : "demo";
 }
 
 // Many open browsers must not mean many calls to the GPS company.
 const CACHE_MS = 10_000;
-let cached: { at: number; result: Promise<Position[]> } | null = null;
+let cached: { at: number; kind: "http" | "traccar"; result: Promise<Position[]> } | null = null;
 
-function vendorPositions() {
-  if (!cached || Date.now() - cached.at > CACHE_MS) cached = { at: Date.now(), result: fetchFromVendor() };
+function vendorPositions(kind: "http" | "traccar") {
+  if (!cached || cached.kind !== kind || Date.now() - cached.at > CACHE_MS) cached = { at: Date.now(), kind, result: kind === "traccar" ? fetchFromTraccar() : fetchFromVendor() };
   return cached.result;
 }
 
@@ -56,7 +57,7 @@ export async function trackingSnapshot(): Promise<TrackingSnapshot> {
         }),
       );
     }
-    if (mode === "http") positions = await vendorPositions();
+    if (mode === "http" || mode === "traccar") positions = await vendorPositions(mode);
   } catch (e) {
     console.error("Tracking:", e);
     error = "Could not get positions from the GPS provider. Trying again shortly.";
@@ -68,7 +69,7 @@ export async function trackingSnapshot(): Promise<TrackingSnapshot> {
   const limit = Number(process.env.TRACKING_SPEED_LIMIT_KMH);
 
   return {
-    source: mode === "http" ? "live" : mode,
+    source: mode === "http" || mode === "traccar" ? "live" : mode,
     error,
     speedLimitKmh: limit > 0 ? limit : 80,
     fetchedAt: new Date().toISOString(),
