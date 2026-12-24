@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { guideForPath } from "@/lib/help-pages";
 import type { NavSection } from "@/lib/nav";
 import { NotificationBell } from "./NotificationBell";
 import { SearchDialog } from "./SearchDialog";
@@ -32,6 +34,7 @@ export function Topbar({
   mini: boolean;
   user: ShellUser;
 }) {
+  const pathname = usePathname();
   const [panel, setPanel] = useState<"search" | "profile" | "lang" | "bell" | "mail" | null>(null);
   const close = () => setPanel(null);
   // Ctrl+K (⌘K on a Mac) opens search from anywhere.
@@ -104,6 +107,12 @@ export function Topbar({
 
           <div className="header-item">
             <ThemeToggle />
+          </div>
+
+          <div className="header-item">
+            <Link href={`/help/${guideForPath(pathname)}`} className="topbar-link items-center justify-center" aria-label="Help for this page" title="Help for this page" data-testid="help-link">
+              <i className="ph-duotone ph-question" />
+            </Link>
           </div>
 
           <div className="header-item">

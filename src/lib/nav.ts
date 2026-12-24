@@ -90,6 +90,7 @@ export const navigation: NavSection[] = [
           { label: "Activity Log", href: "/settings/audit" },
         ],
       },
+      { label: "Help", href: "/help", icon: "lifebuoy" },
     ],
   },
 ];

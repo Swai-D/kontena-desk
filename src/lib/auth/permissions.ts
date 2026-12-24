@@ -40,6 +40,8 @@ export function canAccess(role: UserRole, pathname: string): boolean {
   // Drivers get their own home page instead of the company dashboard.
   if (pathname === "/") return role !== "DRIVER";
   if (pathname === "/forbidden") return true;
+  // The help centre is open to every signed-in person.
+  if (pathname === "/help" || matches(pathname, "/help")) return true;
   // Everyone can open their own account page.
   if (pathname === "/settings" || matches(pathname, "/settings/account")) return true;
   if (role === "OWNER") return true;

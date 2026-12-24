@@ -40,6 +40,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "help:check": "tsx tests/help-check.ts",
     "db:bootstrap": "tsx --conditions=react-server prisma/bootstrap-owner.ts"
   },
   "engines": {

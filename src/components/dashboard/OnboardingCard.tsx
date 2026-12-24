@@ -17,7 +17,7 @@ export function OnboardingCard({ checklist }: { checklist: Checklist }) {
             <i className="ph-duotone ph-rocket-launch text-primary" /> {all ? "You are all set" : "Getting started"}
           </h2>
           <p className="text-xs text-default mb-0 mt-1">
-            {all ? "Every step is done. You can hide this list." : `${done} of ${total} done. Each step ticks itself when the work is done.`}
+            {all ? "Every step is done. You can hide this list." : `${done} of ${total} done. Each step ticks itself when the work is done. Press Guide to read how.`}
           </p>
         </div>
         <form action={setChecklistHidden}>
@@ -40,6 +40,9 @@ export function OnboardingCard({ checklist }: { checklist: Checklist }) {
               <div className={`text-sm ${s.done ? "text-default line-through" : "text-title font-medium"}`}>{s.title}</div>
               {s.done ? null : <div className="text-xs text-default">{s.hint}</div>}
             </div>
+            {s.done ? null : (
+              <Link href={`/help/${s.guide}`} className="text-xs text-primary hover:underline whitespace-nowrap self-center mr-1" aria-label={`Guide: ${s.title}`}>Guide</Link>
+            )}
             {s.done ? null : (
               <Link href={s.href} className={`btn-sm whitespace-nowrap inline-flex items-center gap-1 ${s === next ? "bg-primary border-primary text-white" : "bg-white border border-border-color text-gray-900"}`}>
                 Go <i className="ph-duotone ph-arrow-right" />

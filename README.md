@@ -53,6 +53,12 @@ The seed data is invented (customers, plates, prices). Replace the route rates w
 | Accountant | Customers, rates, invoices, payments, expenses, payroll, cash flow, sales and expenses reports |
 | Store keeper | Inventory, maintenance, inventory report |
 
+## Help centre
+
+Guides live in `help/<category>/<slug>.md`, each with a small front-matter block (`title`, `summary`, `keywords`, `order`, and `access`, a page path that limits the guide to people who can open that page). They are read from disk, searched in memory and shown at **Help** (`/help`). The **?** icon in the top bar opens the guide for the page you are on: add new pages to `PAGE_GUIDES` in `src/lib/help-pages.ts`. The Dashboard checklist steps point to guides in `src/lib/onboarding.ts`.
+
+When you add, change or remove a page, button, question or message, update the matching guide in the same pull request, using the exact labels from the screen. Run `npm run help:check` to make sure every page has a guide, every link works and no guide is a stub.
+
 ## Getting started checklist
 
 New companies see a **Getting started** card at the top of the dashboard: locations, customers, route prices, trucks, staff, driver logins, first job, first invoice, and so on. Steps tick themselves when the work exists in the database, so nobody ticks anything by hand. Each person only sees the steps for pages their role can open. **Dismiss** hides the card for that person only; **Show the getting-started checklist** brings it back. The steps live in `src/lib/onboarding.ts`; add a step there when a new first-time task appears.
