@@ -15,7 +15,7 @@ The menu on the left has these sections. You only see the pages your role can op
 - **Finance**: **Invoices**, **Payments**, **Expenses**, **Payroll** and **Cash Flow**.
 - **Stock**: **Inventory**.
 - **Reports**: Sales, Expenses, Inventory, Staff Daily and Daily Operations reports.
-- **System**: **Settings** (My Account, Users, Import Data, Activity Log, AI Assistant) and **Help**.
+- **System**: **Settings** (My Account, Users, Import Data, Activity Log, AI Assistant, System Status) and **Help**.
 
 ## Find your way
 - The **?** icon in the top bar opens the guide for the page you are on.
