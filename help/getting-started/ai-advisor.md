@@ -30,7 +30,7 @@ It cannot create, change or delete anything.
 - **New chat** starts a fresh conversation.
 
 ## Limits and mistakes
-The Owner sets a daily limit for the company and an hourly limit per person. If you reach one, the page tells you. The advisor can be wrong, so check important figures on the [report pages](help:stock-and-reports/reports-overview) before you act on them.
+The Owner sets a daily limit for the company and an hourly limit per person. If you reach one, the page tells you. The Owner also sets a **Time limit (seconds)** for each answer (90 seconds by default). If the assistant takes longer, it stops waiting and shows a message; try a shorter question, or ask the Owner to raise the limit in AI Assistant settings. The advisor can be wrong, so check important figures on the [report pages](help:stock-and-reports/reports-overview) before you act on them.
 
 ## Related
 - [AI Assistant settings](help:account-and-settings/ai-settings)

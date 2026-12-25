@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Markdown } from "./Markdown";
 
 export type ChatMessage = { id: string; role: "user" | "assistant"; content: string; toolsUsed: string[] };
+const REQUEST_TIMEOUT_MS = 310_000;
 
 export function Chat({ conversationId, initial, suggestions, labels }: { conversationId: string | null; initial: ChatMessage[]; suggestions: string[]; labels: Record<string, string> }) {
   const router = useRouter();
@@ -20,16 +21,27 @@ export function Chat({ conversationId, initial, suggestions, labels }: { convers
     if (!message || busy) return;
     setError(""); setBusy(true); setText("");
     setMessages((m) => [...m, { id: `u${Date.now()}`, role: "user", content: message, toolsUsed: [] }]);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch("/api/assistant/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, conversationId }) });
-      const j = await res.json().catch(() => ({ ok: false, error: "The server sent an unexpected reply." }));
+      const res = await fetch("/api/assistant/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, conversationId }), signal: ctl.signal });
+      const j = await res.json().catch(() => ({
+        ok: false,
+        error: res.status === 504 || res.status === 408 ? "The assistant took too long to answer. Please try again." : "The server sent an unexpected reply.",
+      }));
       if (!j.ok) { setError(j.error ?? "Something went wrong."); setMessages((m) => m.slice(0, -1)); setText(message); }
       else {
         setMessages((m) => [...m, { id: `a${Date.now()}`, role: "assistant", content: j.reply, toolsUsed: j.toolsUsed }]);
         if (!conversationId) router.replace(`/assistant?c=${j.conversationId}`); else router.refresh();
       }
-    } catch { setError("Could not reach the server. Check your connection and try again."); setMessages((m) => m.slice(0, -1)); setText(message); }
-    setBusy(false);
+    } catch (e) {
+      const timedOut = e instanceof Error && e.name === "AbortError";
+      setError(timedOut ? "The assistant took too long to answer. Please try again." : "Could not reach the server. Check your connection and try again.");
+      setMessages((m) => m.slice(0, -1)); setText(message);
+    } finally {
+      clearTimeout(timer);
+      setBusy(false);
+    }
   }
 
   return (
