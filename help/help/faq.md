@@ -78,3 +78,7 @@ order: 4
 **Can the AI Advisor see everything?** No. It only reads data your own role may open, and it cannot change anything. See [AI Advisor](help:getting-started/ai-advisor).
 
 **Can other people read my AI chats?** No. Each person's chats are private to them, and you can delete your own.
+
+**How do I chase a customer who has not paid?** Open **Overdue Follow-up**, press a WhatsApp button to send a reminder, then press **Log a follow-up** to record it. See [Overdue Follow-up](help:money/overdue-follow-up).
+
+**Can I give a customer a statement of what they owe?** Yes. Open [Customer statement](help:money/customer-statement), choose the customer and press **Print / PDF**.

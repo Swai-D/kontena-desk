@@ -44,6 +44,18 @@ async function openInvoices() {
   return open.map((i) => ({ number: i.number, customer: i.customer.name, issued: day(i.issueDate), due: day(i.dueDate), total: i.total, balance: i.total - (p.get(i.id) ?? 0) - (c.get(i.id) ?? 0), daysOverdue: Math.max(0, -daysUntil(i.dueDate)) }));
 }
 
+/** Adds the latest logged follow-up and any promised payment date to each debtor (for the biggest 10). */
+async function withFollowUps<T extends { customer: string }>(debtors: T[]) {
+  const names = debtors.slice(0, 10).map((d) => d.customer);
+  const reminders = names.length ? await db.paymentReminder.findMany({ where: { customer: { name: { in: names } } }, orderBy: { createdAt: "desc" }, include: { customer: { select: { name: true } } } }) : [];
+  return debtors.map((d) => {
+    const mine = reminders.filter((r) => r.customer.name === d.customer);
+    const last = mine[0];
+    const promise = mine.find((r) => r.promisedDate);
+    return { ...d, lastFollowUp: last ? { date: day(last.createdAt), how: last.channel.toLowerCase(), note: last.note } : null, promisedPaymentDate: promise?.promisedDate ? day(promise.promisedDate) : null };
+  });
+}
+
 export const TOOLS: ToolDef[] = [
   {
     name: "get_alerts",
@@ -98,7 +110,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: "get_receivables",
-    description: "Money customers still owe on open invoices: total, how much is overdue, aging buckets, who owes the most, and the biggest overdue invoices.",
+    description: "Money customers still owe on open invoices: total, how much is overdue, aging buckets, who owes the most, and the biggest overdue invoices. Each top debtor also shows the last follow-up logged and any promised payment date.",
     parameters: { type: "object", properties: {} }, path: "/invoices",
     run: async () => {
       const rows = (await openInvoices()).filter((r) => r.balance > 0);
@@ -108,7 +120,7 @@ export const TOOLS: ToolDef[] = [
       return {
         openInvoices: rows.length, totalOwed: rows.reduce((n, r) => n + r.balance, 0), notYetDue: rows.filter((r) => r.daysOverdue === 0).reduce((n, r) => n + r.balance, 0),
         overdue: { "1-30 days": bucket(1, 30), "31-60 days": bucket(31, 60), "61-90 days": bucket(61, 90), "over 90 days": bucket(91, 99999) },
-        topDebtors: top([...byCustomer.entries()].map(([customer, owed]) => ({ customer, owed })).sort((x, y) => y.owed - x.owed)),
+        topDebtors: top(await withFollowUps([...byCustomer.entries()].map(([customer, owed]) => ({ customer, owed })).sort((x, y) => y.owed - x.owed))),
         biggestOverdueInvoices: top(rows.filter((r) => r.daysOverdue > 0).sort((x, y) => y.balance - x.balance), 10),
       };
     },

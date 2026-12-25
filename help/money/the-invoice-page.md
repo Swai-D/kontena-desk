@@ -5,7 +5,7 @@ keywords: invoice page, print invoice, mark as sent, record payment, void invoic
 order: 3
 access: /invoices
 ---
-Open an invoice from **Invoices**. The page shows who it is **Billed to**, the jobs (**Job**, **Route**, **Delivered**, **Amount**), the **Total**, what was **Paid** and the **Balance due**. Use the print button to print or save it as PDF.
+Open an invoice from **Invoices**. The page shows who it is **Billed to**, the jobs (**Job**, **Route**, **Delivered**, **Amount**), the **Total**, what was **Paid** and the **Balance due**. Use the print button to print or save it as PDF. **Customer statement** opens everything this customer has been billed and has paid ([Customer statement](help:money/customer-statement)).
 
 ## Mark as sent
 A new invoice is a draft. Give it to the customer, then press **Mark as sent**: "Marked as sent." Only a draft can be marked as sent.

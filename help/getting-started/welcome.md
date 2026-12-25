@@ -12,7 +12,7 @@ The menu on the left has these sections. You only see the pages your role can op
 - **Main**: the **Dashboard**, your day at a glance, and the **AI Advisor**, where you ask questions about the business.
 - **Operations**: **Jobs**, **Customers**, **Locations** and **Route Rates**.
 - **Fleet & People**: **Trucks**, **Live Tracking**, **Drivers & Staff**, **Attendance** and **Maintenance**.
-- **Finance**: **Invoices**, **Payments**, **Expenses**, **Payroll** and **Cash Flow**.
+- **Finance**: **Invoices**, **Payments**, **Overdue Follow-up**, **Expenses**, **Payroll** and **Cash Flow**.
 - **Stock**: **Inventory**.
 - **Reports**: Sales, Expenses, Inventory, Staff Daily and Daily Operations reports.
 - **System**: **Settings** (My Account, Users, Import Data, Activity Log, AI Assistant, System Status) and **Help**.

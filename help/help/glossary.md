@@ -33,6 +33,9 @@ order: 5
 | **SKU / code** | A short unique code for a stock item |
 | **Role** | What a person may open and change ([Roles and access](help:getting-started/roles-and-access)) |
 | **Lock screen** | The screen shown after 15 minutes idle ([Lock screen](help:account-and-settings/lock-screen)) |
+| **Statement** | A page listing everything a customer was billed and paid in a period, with the balance after each line |
+| **Overdue** | An invoice that is past its due date and still has a balance |
+| **Promise to pay** | A date a customer said they would pay, saved with a follow-up so the team can see when it is broken |
 | **AI Advisor** | The chat page where you ask questions about the business and get answers based on the company's own data |
 | **API key** | A secret code from an AI provider that lets the system use its model. Kept encrypted; only the last 4 characters are shown |
 | **Activity Log** | The Owner's record of who changed what |
