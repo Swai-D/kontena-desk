@@ -19,6 +19,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
   ],
   ACCOUNTANT: [
     "/assistant",
+    "/receivables",
     "/customers",
     "/rates",
     "/invoices",
@@ -67,7 +68,7 @@ export const roleDescriptions: Record<UserRole, string> = {
   OWNER: "Everything, including users",
   MANAGER: "Everything except user management",
   DISPATCHER: "Jobs, customers, rates, trucks, live tracking, attendance, operations reports",
-  ACCOUNTANT: "Invoices, payments, expenses, payroll, cash flow, sales and expenses reports",
+  ACCOUNTANT: "Invoices, payments, overdue follow-up and statements, expenses, payroll, cash flow, sales and expenses reports",
   STORE_KEEPER: "Inventory, maintenance, inventory report",
   DRIVER: "Only their own trips: start and deliver (linked to a driver record)",
 };

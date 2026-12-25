@@ -16,6 +16,8 @@ export const PAGE_GUIDES: [RegExp, string][] = [
   [/^\/staff/, "fleet-and-people/drivers-and-staff"],
   [/^\/attendance/, "fleet-and-people/attendance"],
   [/^\/maintenance/, "fleet-and-people/maintenance"],
+  [/^\/receivables\/statement/, "money/customer-statement"],
+  [/^\/receivables/, "money/overdue-follow-up"],
   [/^\/invoices\/new$/, "money/create-an-invoice"],
   [/^\/invoices\/[^/]+$/, "money/the-invoice-page"],
   [/^\/invoices/, "money/invoices"],

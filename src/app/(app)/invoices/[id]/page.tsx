@@ -56,7 +56,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       <PageHeader
         title={inv.number}
         subtitle={`${inv.customer.name} · issued ${formatDate(inv.issueDate)} · due ${formatDate(inv.dueDate)}`}
-        actions={<><StatusBadge tone={tone[eff]}>{enumLabel(eff)}</StatusBadge><PrintButton className={btn} /><Link href="/invoices" className={btn}>Back to invoices</Link></>}
+        actions={<><StatusBadge tone={tone[eff]}>{enumLabel(eff)}</StatusBadge><PrintButton className={btn} /><Link href={`/receivables/statement?customerId=${inv.customerId}`} className={btn}>Customer statement</Link><Link href="/invoices" className={btn}>Back to invoices</Link></>}
       />
       <FlashMessage ok={sp.ok} error={sp.error} />
       <div className="flex flex-col gap-4">

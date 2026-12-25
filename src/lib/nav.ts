@@ -54,6 +54,7 @@ export const navigation: NavSection[] = [
     items: [
       { label: "Invoices", href: "/invoices", icon: "receipt" },
       { label: "Payments", href: "/payments", icon: "money" },
+      { label: "Overdue Follow-up", href: "/receivables", icon: "bell-ringing" },
       { label: "Expenses", href: "/expenses", icon: "gas-pump" },
       { label: "Payroll", href: "/payroll", icon: "wallet" },
       { label: "Cash Flow", href: "/cashflow", icon: "chart-line-up" },

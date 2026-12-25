@@ -40,6 +40,7 @@ model User {
 
   sessions        Session[]
   aiConversations AiConversation[]
+  reminders       PaymentReminder[]
 }
 
 // Browser sessions. The cookie holds a random token; only its SHA-256 hash is stored.
@@ -90,6 +91,7 @@ model Customer {
   jobs       Job[]
   invoices   Invoice[]
   routeRates RouteRate[]
+  reminders  PaymentReminder[]
 }
 
 enum LocationType {
@@ -592,4 +594,29 @@ model AiMessage {
   conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
+}
+
+enum ReminderChannel {
+  WHATSAPP
+  CALL
+  VISIT
+  OTHER
+}
+
+/// A follow-up on overdue money: who was reminded, how, and any date the customer promised to pay.
+model PaymentReminder {
+  id            String          @id @default(cuid())
+  customerId    String
+  userId        String?
+  channel       ReminderChannel @default(WHATSAPP)
+  note          String?
+  promisedDate  DateTime?
+  /// What was overdue at the time, in whole TZS.
+  amountOverdue Int
+  createdAt     DateTime        @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([customerId, createdAt])
 }
