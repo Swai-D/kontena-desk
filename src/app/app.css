@@ -609,15 +609,57 @@ a.truck-row:hover { border-color: var(--color-primary); }
   }
 }
 
+/* Help centre link lists inside cards: padded rows, never bullets against the card edge. */
+.kd-help-list,
+.kd-help-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .0625rem;
+}
+.kd-help-list li,
+.kd-help-nav li {
+  list-style: none;
+  margin: 0;
+}
+.kd-help-list a,
+.kd-help-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .4rem .5rem;
+  border-radius: 6px;
+  line-height: 1.4;
+  color: var(--color-gray-900);
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.kd-help-list { margin: .75rem -.5rem -.25rem; padding-top: .5rem; border-top: 1px solid var(--color-border-color); }
+.kd-help-list a { font-size: .75rem; }
+.kd-help-list a i { flex: none; font-size: .7rem; color: var(--color-default); transition: transform .15s ease, color .15s ease; }
+.kd-help-nav { margin-inline: -.5rem; }
+.kd-help-nav a { font-size: .75rem; }
+.kd-help-list a:hover,
+.kd-help-nav a:hover { background: var(--color-primary-transparent); color: var(--color-primary); }
+.kd-help-list a:hover i { color: var(--color-primary); transform: translateX(2px); }
+.kd-help-nav a.is-active { background: var(--color-primary-transparent); color: var(--color-primary); font-weight: 600; }
+
 /* Help centre guides: headings, lists, tables and tips inside a rendered guide. */
 .help-doc { font-size: .8125rem; line-height: 1.65; color: var(--color-gray-900); max-width: 46rem; }
+.help-doc > :first-child { margin-top: 0; }
+.help-doc > :last-child { margin-bottom: 0; }
 .help-doc h2 { font-size: 1rem; font-weight: 700; color: var(--color-title); margin: 1.5rem 0 .5rem; scroll-margin-top: 5rem; }
 .help-doc h3 { font-size: .875rem; font-weight: 700; color: var(--color-title); margin: 1rem 0 .25rem; }
 .help-doc p { margin: 0 0 .75rem; }
-.help-doc ul, .help-doc ol { margin: 0 0 .75rem; padding-left: 1.25rem; }
+.help-doc ul, .help-doc ol { margin: 0 0 .875rem; padding-left: 1.15rem; }
 .help-doc ul { list-style: disc; }
 .help-doc ol { list-style: decimal; }
-.help-doc li { margin-bottom: .25rem; }
+.help-doc li { margin-bottom: .35rem; padding-left: .1rem; }
+.help-doc li:last-child { margin-bottom: 0; }
+.help-doc li::marker { color: var(--color-primary); font-weight: 600; }
+.help-doc li > ul, .help-doc li > ol { margin: .35rem 0 0; }
 .help-doc a { color: var(--color-primary); text-decoration: underline; }
 .help-doc code { background: var(--color-light); padding: .05rem .3rem; border-radius: 4px; font-size: .75rem; }
 .help-doc hr { border: 0; border-top: 1px solid var(--color-border-color); margin: 1.25rem 0; }

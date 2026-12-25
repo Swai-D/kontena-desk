@@ -44,17 +44,25 @@ export default async function GuidePage({ params }: { params: Promise<{ category
         </article>
         <aside className="bg-white border border-border-color rounded-md p-4 self-start">
           {toc.length ? (
-            <>
-              <p className="text-xs font-semibold text-title mb-2">On this page</p>
-              <ul className="grid gap-1 mb-3 p-0">
-                {toc.map((t) => <li key={t.id}><a href={`#${t.id}`} className="text-xs text-gray-900 hover:text-primary">{t.title}</a></li>)}
+            <div className="mb-3 pb-3 border-b border-border-color">
+              <p className="text-xs font-semibold text-title mb-1">On this page</p>
+              <ul className="kd-help-nav">
+                {toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.title}</a></li>)}
               </ul>
-            </>
+            </div>
           ) : null}
-          <p className="text-xs font-semibold text-title mb-2">{cat?.title}</p>
-          <ul className="grid gap-1 mb-0 p-0">
+          <p className="text-xs font-semibold text-title mb-1">{cat?.title}</p>
+          <ul className="kd-help-nav">
             {siblings.map((g) => (
-              <li key={g.slug}><Link href={`/help/${g.category}/${g.slug}`} className={`text-xs hover:text-primary ${g.slug === slug ? "text-primary font-bold" : "text-gray-900"}`}>{g.title}</Link></li>
+              <li key={g.slug}>
+                <Link
+                  href={`/help/${g.category}/${g.slug}`}
+                  className={g.slug === slug ? "is-active" : undefined}
+                  aria-current={g.slug === slug ? "page" : undefined}
+                >
+                  {g.title}
+                </Link>
+              </li>
             ))}
           </ul>
         </aside>

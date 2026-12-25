@@ -63,7 +63,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
               if (!list.length) return null;
               return (
                 <section key={c.key} className="bg-white border border-border-color rounded-md p-4" data-testid="help-category">
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center gap-3">
                     <span className="size-9 rounded-md bg-primary-transparent text-primary flex items-center justify-center text-lg shrink-0">
                       <i className={`ph-duotone ph-${c.icon}`} />
                     </span>
@@ -72,9 +72,14 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
                       <p className="text-xs text-default mb-0">{c.description}</p>
                     </div>
                   </div>
-                  <ul className="grid gap-1 mb-0 p-0">
+                  <ul className="kd-help-list">
                     {list.map((g) => (
-                      <li key={g.slug}><Link href={`/help/${g.category}/${g.slug}`} className="text-xs text-gray-900 hover:text-primary">{g.title}</Link></li>
+                      <li key={g.slug}>
+                        <Link href={`/help/${g.category}/${g.slug}`}>
+                          <span>{g.title}</span>
+                          <i className="ph ph-caret-right" aria-hidden="true" />
+                        </Link>
+                      </li>
                     ))}
                   </ul>
                 </section>
