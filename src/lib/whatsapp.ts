@@ -10,3 +10,8 @@ export function whatsappLink(phone: string | null | undefined, text: string): st
   if (!/^\d{10,15}$/.test(digits)) return null;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+/** A WhatsApp link with the message ready but no recipient: the person picks who to send it to. */
+export function whatsappShareLink(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

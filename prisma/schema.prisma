@@ -243,6 +243,7 @@ model Employee {
   fullName      String
   role          EmployeeRole   @default(DRIVER)
   phone         String?
+  altPhone      String?
   licenceNumber String?
   licenceExpiry DateTime?
   baseSalary    Int            @default(0)
@@ -327,6 +328,7 @@ model Job {
   startedAt       DateTime?
   deliveredAt     DateTime?
   truckId         String?
+  trailerId       String?
   driverId        String?
   price           Int // snapshot of the rate when the job was created
   extraCharges    Int           @default(0)
@@ -340,6 +342,7 @@ model Job {
   pickup   Location  @relation("JobPickup", fields: [pickupId], references: [id])
   dropoff  Location  @relation("JobDropoff", fields: [dropoffId], references: [id])
   truck    Truck?    @relation(fields: [truckId], references: [id])
+  trailer  Trailer?  @relation(fields: [trailerId], references: [id])
   driver   Employee? @relation(fields: [driverId], references: [id])
   invoice  Invoice?  @relation(fields: [invoiceId], references: [id])
   expenses Expense[]
@@ -348,6 +351,7 @@ model Job {
   @@index([scheduledAt])
   @@index([customerId])
   @@index([truckId])
+  @@index([trailerId])
   @@index([driverId])
 }
 
@@ -436,6 +440,7 @@ enum ExpenseCategory {
   OFFICE
   INSURANCE_LICENCE
   SALARIES
+  TRAILER_RENT
   OTHER
 }
 
@@ -453,15 +458,17 @@ model Expense {
   jobId          String?
   employeeId     String?
   payrollEntryId String?         @unique
+  rentPaymentId  String?         @unique
   station        String?
   litres         Float?
   odometerKm     Int?
   createdAt      DateTime        @default(now())
 
-  truck        Truck?        @relation(fields: [truckId], references: [id])
-  job          Job?          @relation(fields: [jobId], references: [id])
-  employee     Employee?     @relation(fields: [employeeId], references: [id])
-  payrollEntry PayrollEntry? @relation(fields: [payrollEntryId], references: [id], onDelete: SetNull)
+  truck        Truck?              @relation(fields: [truckId], references: [id])
+  job          Job?                @relation(fields: [jobId], references: [id])
+  employee     Employee?           @relation(fields: [employeeId], references: [id])
+  payrollEntry PayrollEntry?       @relation(fields: [payrollEntryId], references: [id], onDelete: SetNull)
+  rentPayment  TrailerRentPayment? @relation(fields: [rentPaymentId], references: [id], onDelete: SetNull)
 
   @@index([date])
   @@index([category])
@@ -619,4 +626,60 @@ model PaymentReminder {
   user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([customerId, createdAt])
+}
+
+// Trailers are rented in from their owners (monthly rent). A job pairs one truck with one trailer.
+enum TrailerStatus {
+  AVAILABLE
+  MAINTENANCE
+  RETURNED // handed back to the owner
+}
+
+model TrailerOwner {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  altPhone  String?
+  notes     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trailers Trailer[]
+}
+
+model Trailer {
+  id           String        @id @default(cuid())
+  plateNumber  String        @unique
+  ownerId      String
+  trailerType  String? // e.g. "Skeletal 40ft"
+  capacityTons Float?
+  monthlyRent  Int // whole TZS per month
+  rentFrom     DateTime? // when the rental started
+  status       TrailerStatus @default(AVAILABLE)
+  notes        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  owner        TrailerOwner         @relation(fields: [ownerId], references: [id])
+  jobs         Job[]
+  rentPayments TrailerRentPayment[]
+
+  @@index([ownerId])
+}
+
+// One row per trailer per month; paying rent also creates the matching expense.
+model TrailerRentPayment {
+  id        String   @id @default(cuid())
+  trailerId String
+  month     String // "YYYY-MM"
+  amount    Int
+  paidAt    DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+
+  trailer Trailer  @relation(fields: [trailerId], references: [id])
+  expense Expense?
+
+  @@unique([trailerId, month])
 }

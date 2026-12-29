@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { point } from "@/lib/geo";
 import { mapsConfig } from "@/lib/maps-config";
 import { whatsappLink } from "@/lib/whatsapp";
+import { vehicleShareForJob } from "@/lib/vehicle-share";
 import { containerSizeLabel, enumLabel, formatDate, formatTime, formatTZS } from "@/lib/format";
 import { assignJob, cancelJob, deliverJob, startJob, updateJobDetails } from "../actions";
 
@@ -35,7 +36,7 @@ export default async function JobPage({
   const { ok, error } = await searchParams;
   const job = await db.job.findUnique({
     where: { id },
-    include: { customer: true, pickup: true, dropoff: true, truck: true, driver: true },
+    include: { customer: true, pickup: true, dropoff: true, truck: true, trailer: true, driver: true },
   });
   if (!job) notFound();
 
@@ -46,12 +47,14 @@ export default async function JobPage({
   const open = job.status === "PENDING" || job.status === "ASSIGNED" || job.status === "IN_TRANSIT";
   const canAssign = canEdit && (job.status === "PENDING" || job.status === "ASSIGNED");
 
-  const [trucks, drivers] = canAssign
+  const [trucks, trailers, drivers] = canAssign
     ? await Promise.all([
         db.truck.findMany({ where: { status: { in: ["AVAILABLE", "ON_JOB"] } }, orderBy: { plateNumber: "asc" } }),
+        db.trailer.findMany({ where: { OR: [{ status: "AVAILABLE" }, ...(job.trailerId ? [{ id: job.trailerId }] : [])] }, orderBy: { plateNumber: "asc" } }),
         db.employee.findMany({ where: { role: "DRIVER", status: "ACTIVE" }, orderBy: { fullName: "asc" } }),
       ])
-    : [[], []];
+    : [[], [], []];
+  const share = job.truckId && (job.status === "ASSIGNED" || job.status === "IN_TRANSIT") ? await vehicleShareForJob(job.id) : null;
 
   const waLink =
     job.driver && (job.status === "ASSIGNED" || job.status === "IN_TRANSIT")
@@ -61,7 +64,7 @@ export default async function JobPage({
             `Hi ${job.driver.fullName.split(" ")[0]}, new trip ${job.jobNumber}:`,
             `${job.pickup.name} → ${job.dropoff.name}`,
             `${job.customer.name} · ${containerSizeLabel(job.containerSize)}${job.containerNumber ? ` · ${job.containerNumber}` : ""}`,
-            `Truck ${job.truck?.plateNumber ?? "—"} · ${formatDate(job.scheduledAt)}`,
+            `Truck ${job.truck?.plateNumber ?? "—"}${job.trailer ? ` · Trailer ${job.trailer.plateNumber}` : ""} · ${formatDate(job.scheduledAt)}`,
             job.notes ? `Note: ${job.notes}` : "",
           ]
             .filter(Boolean)
@@ -76,6 +79,7 @@ export default async function JobPage({
     ["Reference", job.reference ?? "—"],
     ["Job date", formatDate(job.scheduledAt)],
     ["Truck", job.truck?.plateNumber ?? "Not assigned"],
+    ["Trailer", job.trailer ? <Link key="tr" href={`/trailers/${job.trailer.id}`} className="text-primary">{job.trailer.plateNumber}</Link> : job.truck ? "Not recorded" : "Not assigned"],
     ["Driver", job.driver ? `${job.driver.fullName} (trip pay ${formatTZS(job.driverTripPay)})` : "Not assigned"],
     ["Started", job.startedAt ? `${formatDate(job.startedAt)} ${formatTime(job.startedAt)}` : "—"],
     ["Delivered", job.deliveredAt ? `${formatDate(job.deliveredAt)} ${formatTime(job.deliveredAt)}` : "—"],
@@ -149,6 +153,11 @@ export default async function JobPage({
                     Send to driver on WhatsApp
                   </a>
                 ) : null}
+                {share ? (
+                  <a href={share.link} target="_blank" rel="noopener noreferrer" className={btn} title="Truck, trailer, driver, licence, phone and capacity">
+                    <i className="ph ph-whatsapp-logo" /> Share vehicle details
+                  </a>
+                ) : null}
                 {job.status === "PENDING" ? <span className="text-xs text-default">Assign a truck and driver below to continue.</span> : null}
                 <form action={cancelJob}>
                   <input type="hidden" name="id" value={job.id} />
@@ -160,7 +169,7 @@ export default async function JobPage({
 
           {canAssign ? (
             <div className="bg-white border border-border-color rounded-md p-4">
-              <h2 className="text-lg text-title mb-3">{job.truckId ? "Change truck or driver" : "Assign truck and driver"}</h2>
+              <h2 className="text-lg text-title mb-3">{job.truckId ? "Change truck, trailer or driver" : "Assign truck, trailer and driver"}</h2>
               <form action={assignJob} className="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
                 <input type="hidden" name="id" value={job.id} />
                 <div>
@@ -168,6 +177,13 @@ export default async function JobPage({
                   <select id="truckId" name="truckId" required defaultValue={job.truckId ?? ""} className={inputClass}>
                     <option value="">Select truck…</option>
                     {trucks.map((t) => <option key={t.id} value={t.id}>{t.plateNumber}{t.status === "ON_JOB" ? " (on a trip)" : ""}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="trailerId" className={lbl}>Trailer</label>
+                  <select id="trailerId" name="trailerId" defaultValue={job.trailerId ?? ""} className={inputClass}>
+                    <option value="">No trailer recorded</option>
+                    {trailers.map((t) => <option key={t.id} value={t.id}>{t.plateNumber}</option>)}
                   </select>
                 </div>
                 <div>

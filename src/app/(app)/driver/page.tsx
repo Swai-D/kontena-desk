@@ -25,6 +25,7 @@ export default async function DriverPage({ searchParams }: { searchParams: Promi
     pickup: { select: { name: true } },
     dropoff: { select: { name: true } },
     truck: { select: { plateNumber: true } },
+    trailer: { select: { plateNumber: true } },
   } as const;
   const [open, recent] = await Promise.all([
     db.job.findMany({
@@ -65,7 +66,7 @@ export default async function DriverPage({ searchParams }: { searchParams: Promi
                 {j.containerNumber ? ` · ${j.containerNumber}` : ""}
               </p>
               <p className="text-xs text-default mb-1">
-                Truck {j.truck?.plateNumber ?? "—"} · {formatDate(j.scheduledAt)}
+                Truck {j.truck?.plateNumber ?? "—"}{j.trailer ? ` · Trailer ${j.trailer.plateNumber}` : ""} · {formatDate(j.scheduledAt)}
                 {j.startedAt ? ` · started ${formatTime(j.startedAt)}` : ""}
               </p>
               {j.reference ? <p className="text-xs text-default mb-1">Ref: {j.reference}</p> : null}

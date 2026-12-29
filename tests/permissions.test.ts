@@ -11,6 +11,7 @@ const allCapabilities: Capability[] = [
   "jobs:edit",
   "jobs:price",
   "trucks:edit",
+  "trailers:edit",
   "maintenance:edit",
   "staff:edit",
   "attendance:edit",
@@ -167,4 +168,18 @@ test("the Import Data navigation item is visible only to owners and managers", (
     );
     assert.equal(labels.includes("Import Data"), role === "OWNER" || role === "MANAGER", role);
   }
+});
+
+test("trailers: dispatcher and accountant can view but not edit; store keeper and driver cannot open", () => {
+  for (const path of ["/trailers", "/trailers/owners", "/trailers/abc"]) {
+    for (const role of ["OWNER", "MANAGER", "DISPATCHER", "ACCOUNTANT"] as const) {
+      assert.equal(canAccess(role, path), true, `${role} ${path}`);
+    }
+    for (const role of ["STORE_KEEPER", "DRIVER"] as const) {
+      assert.equal(canAccess(role, path), false, `${role} ${path}`);
+    }
+  }
+  assert.equal(can("DISPATCHER", "trailers:edit"), false);
+  assert.equal(can("ACCOUNTANT", "trailers:edit"), false);
+  assert.equal(can("MANAGER", "trailers:edit"), true);
 });

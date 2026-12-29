@@ -72,6 +72,8 @@ export async function deleteExpense(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const linked = await db.expense.findFirst({ where: { id, payrollEntryId: { not: null } } });
   if (linked) flash("/expenses", "error", "This is a salary payment. Undo it in Payroll instead.");
+  const rent = await db.expense.findFirst({ where: { id, rentPaymentId: { not: null } } });
+  if (rent) flash("/expenses", "error", "This is a trailer rent payment. Undo it on the trailer's page instead.");
   const before = await db.expense.findUnique({ where: { id } });
   const res = await db.expense.deleteMany({ where: { id } });
   if (res.count && before) {

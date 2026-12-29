@@ -9,7 +9,7 @@ access: /expenses
 
 ## Record an expense
 1. Open **Record an expense**.
-2. Choose the **Category**: Fuel, Repairs, Tyres, Tolls Parking, Driver Allowance, Office, Insurance Licence, Salaries or Other.
+2. Choose the **Category**: Fuel, Repairs, Tyres, Tolls Parking, Driver Allowance, Office, Insurance Licence, Salaries, Trailer rent or Other. Trailer rent expenses are created for you when rent is recorded on a trailer ([Trailers](help:fleet-and-people/trailers)); do not enter them by hand, and undo them on the trailer's page.
 3. Set the **Date** (not in the future) and **Amount (TZS)**.
 4. Choose **Paid by**.
 5. Optional: **Truck**, **Driver / staff (optional)**, **Receipt no. (optional)** and **Description (optional)**.

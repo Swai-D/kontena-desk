@@ -8,6 +8,7 @@ import { TripMap } from "@/components/maps/TripMap";
 import type { MapTrip, RouteInfo } from "@/components/maps/types";
 import type { MapsConfig } from "@/lib/maps-config";
 import { isValidLatLng } from "@/lib/geo";
+import { shareTruck } from "@/app/(app)/tracking/actions";
 
 const REFRESH_MS = 15_000;
 const TZ = "Africa/Dar_es_Salaam";
@@ -64,6 +65,22 @@ export function LiveTracking({ initial, initialTruckId, config }: { initial: Tra
   const states = useMemo(() => new Map(data.trucks.map((t) => [t.id, stateOf(t, data.speedLimitKmh, now)])), [data, now]);
   const list = data.trucks.filter((t) => `${t.plate} ${t.driver?.name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()));
   const selected = data.trucks.find((t) => t.id === selectedId) ?? null;
+
+  // The WhatsApp message is built on the server, because it holds the driver's licence number and phones.
+  // It is fetched when a truck is chosen (and again if its driver or trailer changes), so the button is a plain link.
+  const [share, setShare] = useState<{ link: string; complete: boolean; key: string } | null>(null);
+  const shareKey = selected ? `${selected.id}|${selected.driver?.name ?? ""}|${selected.trailer ?? ""}` : "";
+  useEffect(() => {
+    if (!selected) return;
+    let live = true;
+    shareTruck(selected.id)
+      .then((r) => live && setShare(r ? { link: r.link, complete: r.complete, key: shareKey } : null))
+      .catch(() => live && setShare(null));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shareKey]);
   const moving = data.trucks.filter((t) => ["moving", "speeding"].includes(states.get(t.id)!)).length;
   const online = data.trucks.filter((t) => states.get(t.id) !== "offline").length;
   const markers = useMemo(
@@ -130,7 +147,7 @@ export function LiveTracking({ initial, initialTruckId, config }: { initial: Tra
             <>
               <div className="track-head">
                 <h2 className="text-lg font-bold text-gray-900 mb-0">{selected.plate}</h2>
-                <p className="truck-hint">{selected.model || "Truck"}</p>
+                <p className="truck-hint">{selected.model || "Truck"}{selected.trailer ? ` · Trailer ${selected.trailer}` : ""}</p>
                 <p className={`text-xs font-semibold mt-2 mb-0 track-${state}`}>● {stateLabel[state]}{p && state !== "offline" ? ` · ${p.speedKmh} km/h` : ""}</p>
                 <p className="truck-hint">{p ? `Last update ${time(p.recordedAt)}` : "No location received"}</p>
               </div>
@@ -169,6 +186,11 @@ export function LiveTracking({ initial, initialTruckId, config }: { initial: Tra
                 {selected.driver?.phone ? (
                   <a href={`tel:${selected.driver.phone.replace(/\s/g, "")}`} className="btn-sm bg-primary border border-primary text-white"><i className="ph ph-phone" /> Call driver</a>
                 ) : <span className="truck-hint">{selected.driver ? selected.driver.name : "No driver on a job"}</span>}
+                {share && share.key === shareKey ? (
+                  <a href={share.link} target="_blank" rel="noopener noreferrer" className="btn-sm bg-white border border-border-color text-gray-900" title={share.complete ? "Truck, trailer, driver, licence, phone and capacity" : "Some details are missing: assign a truck, trailer and driver on the job"}>
+                    <i className="ph ph-whatsapp-logo" /> Share on WhatsApp
+                  </a>
+                ) : null}
                 <Link href={`/trucks/${selected.id}`} className="btn-sm bg-white border border-border-color text-gray-900">Truck page</Link>
               </div>
             </>

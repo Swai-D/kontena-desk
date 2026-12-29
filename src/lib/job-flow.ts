@@ -17,11 +17,12 @@ export async function startTrip(jobId: string, onlyDriverId?: string): Promise<s
   if (!job || (onlyDriverId && job.driverId !== onlyDriverId)) return "Job not found.";
   if (job.status !== "ASSIGNED" || !job.truckId || !job.driverId) return "Assign a truck and driver first.";
   const busy = await db.job.findFirst({
-    where: { status: "IN_TRANSIT", id: { not: job.id }, OR: [{ truckId: job.truckId }, { driverId: job.driverId }] },
-    include: { truck: true, driver: true },
+    where: { status: "IN_TRANSIT", id: { not: job.id }, OR: [{ truckId: job.truckId }, { driverId: job.driverId }, ...(job.trailerId ? [{ trailerId: job.trailerId }] : [])] },
+    include: { truck: true, driver: true, trailer: true },
   });
   if (busy) {
-    return `${busy.truckId === job.truckId ? busy.truck?.plateNumber : busy.driver?.fullName} is already on ${busy.jobNumber}. Deliver it first.`;
+    const who = busy.truckId === job.truckId ? busy.truck?.plateNumber : busy.driverId === job.driverId ? busy.driver?.fullName : busy.trailer?.plateNumber;
+    return `${who} is already on ${busy.jobNumber}. Deliver it first.`;
   }
   const res = await db.job.updateMany({ where: { id: job.id, status: "ASSIGNED" }, data: { status: "IN_TRANSIT", startedAt: new Date() } });
   if (res.count === 0) return "This job can no longer be started.";

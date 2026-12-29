@@ -25,6 +25,7 @@ const schema = z.object({
   fullName: z.string().trim().min(2, "Enter the full name.").max(120),
   role: z.enum(["DRIVER", "TURNBOY", "MECHANIC", "OFFICE", "OTHER"], "Pick a role."),
   phone: optionalText,
+  altPhone: optionalText,
   licenceNumber: optionalText,
   licenceExpiry: optDate("Licence expiry"),
   baseSalary: money("Monthly salary"),

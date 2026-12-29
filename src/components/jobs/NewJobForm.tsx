@@ -15,6 +15,7 @@ export function NewJobForm({
   customers,
   locations,
   trucks,
+  trailers,
   drivers,
   rates,
   today,
@@ -24,6 +25,7 @@ export function NewJobForm({
   customers: Option[];
   locations: Option[];
   trucks: Option[];
+  trailers: Option[];
   drivers: Option[];
   rates: RateOption[];
   today: string;
@@ -120,6 +122,13 @@ export function NewJobForm({
           <select id="truckId" name="truckId" defaultValue={v("truckId", defaultTruckId)} className={inputClass}>
             <option value="">Assign later</option>
             {trucks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="trailerId" className={label}>Trailer (optional)</label>
+          <select id="trailerId" name="trailerId" defaultValue={v("trailerId")} className={inputClass}>
+            <option value="">Assign later</option>
+            {trailers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </div>
         <div>

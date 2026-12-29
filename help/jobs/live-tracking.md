@@ -10,7 +10,8 @@ access: /tracking
 ## What you see
 - **Trackers online** and **Trips today** at the top.
 - A list of trucks. Use **Search plate or driver** to filter. If none match it says "No trucks match."
-- Pick a truck to see its position, its **Open job**, **Truck page** and **Call driver** links.
+- Pick a truck to see its position, its **Open job**, **Truck page** and **Call driver** links. If it is pulling a rented trailer, the panel shows "Trailer" and the plate.
+- **Share on WhatsApp** opens WhatsApp with a ready message about that truck's current job: Horse (truck plate), Trailer, Driver, Licence no., Phone numbers and Capacity in tons. Choose who to send it to. Details that are not recorded are left out. Only people who can open Live tracking get this button.
 - The pickup and drop-off places of today's job, if they have coordinates.
 
 ## Before real positions appear

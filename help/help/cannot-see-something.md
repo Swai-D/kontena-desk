@@ -15,6 +15,7 @@ Pages and buttons depend on your **role**. If something is missing, your role do
 | Locations | Yes | Yes | Yes | No | No |
 | Route Rates | Yes | Yes | View | View | No |
 | Trucks | Yes | Yes | Yes | No | No |
+| Trailers, Trailer owners | Yes | Yes | View | View | No |
 | Drivers & Staff | Yes | Yes | No | No | No |
 | Attendance | Yes | Yes | Yes | No | No |
 | Maintenance | Yes | Yes | No | No | Yes |
