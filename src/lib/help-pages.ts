@@ -13,6 +13,8 @@ export const PAGE_GUIDES: [RegExp, string][] = [
   [/^\/trucks\/new$/, "fleet-and-people/add-a-truck"],
   [/^\/trucks\/[^/]+$/, "fleet-and-people/the-truck-page"],
   [/^\/trucks/, "fleet-and-people/trucks"],
+  [/^\/trailers\/owners/, "fleet-and-people/trailer-owners"],
+  [/^\/trailers/, "fleet-and-people/trailers"],
   [/^\/staff/, "fleet-and-people/drivers-and-staff"],
   [/^\/attendance/, "fleet-and-people/attendance"],
   [/^\/maintenance/, "fleet-and-people/maintenance"],

@@ -28,6 +28,7 @@ const createSchema = z.object({
   notes: optionalText,
   truckId: z.string().trim().optional(),
   driverId: z.string().trim().optional(),
+  trailerId: z.string().trim().optional(),
   priceOverride: z.string().trim().optional(),
 });
 
@@ -50,9 +51,10 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   const hasTruck = !!d.truckId;
   const hasDriver = !!d.driverId;
   if (hasTruck !== hasDriver) return { error: "Pick both a truck and a driver, or leave both empty.", values };
+  if (d.trailerId && !hasTruck) return { error: "Pick a truck and a driver to go with the trailer, or leave the trailer empty.", values };
   let driverTripPay = 0;
   if (hasTruck && hasDriver) {
-    const problem = await assignmentProblem(d.truckId!, d.driverId!);
+    const problem = await assignmentProblem(d.truckId!, d.driverId!, d.trailerId || null);
     if (problem) return { error: problem, values };
     driverTripPay = (await db.employee.findUniqueOrThrow({ where: { id: d.driverId! } })).perTripPay;
   }
@@ -87,6 +89,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
           scheduledAt: parseLocalDate(d.scheduledDate)!,
           price,
           truckId: hasTruck ? d.truckId : null,
+          trailerId: hasTruck && d.trailerId ? d.trailerId : null,
           driverId: hasDriver ? d.driverId : null,
           driverTripPay,
           status: hasTruck ? "ASSIGNED" : "PENDING",
@@ -119,18 +122,19 @@ export async function assignJob(formData: FormData) {
   const path = `/jobs/${parsed.data.id}`;
   const truckId = String(formData.get("truckId") ?? "");
   const driverId = String(formData.get("driverId") ?? "");
+  const trailerId = String(formData.get("trailerId") ?? "") || null;
   if (!truckId || !driverId) flash(path, "error", "Pick a truck and a driver.");
 
-  const problem = await assignmentProblem(truckId, driverId);
+  const problem = await assignmentProblem(truckId, driverId, trailerId, parsed.data.id);
   if (problem) flash(path, "error", problem);
   const driver = await db.employee.findUniqueOrThrow({ where: { id: driverId } });
   const res = await db.job.updateMany({
     where: { id: parsed.data.id, status: { in: ["PENDING", "ASSIGNED"] } },
-    data: { truckId, driverId, driverTripPay: driver.perTripPay, status: "ASSIGNED" },
+    data: { truckId, trailerId, driverId, driverTripPay: driver.perTripPay, status: "ASSIGNED" },
   });
   if (res.count === 0) flash(path, "error", "This job can no longer be assigned.");
   await audit(me, "job.assign", "Job", parsed.data.id, `Assigned ${await jobLabel(parsed.data.id)} to ${driver.fullName}`);
-  flash(path, "ok", "Truck and driver assigned.");
+  flash(path, "ok", trailerId ? "Truck, trailer and driver assigned." : "Truck and driver assigned.");
 }
 
 export async function startJob(formData: FormData) {

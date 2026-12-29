@@ -10,7 +10,7 @@ Drivers with a login see only **My jobs**. **Who can do this:** Driver logins (l
 The page greets you ("Hello Juma, here are your trips") and lists the trips your dispatcher assigned to you. If there are none it says: "No trips assigned to you right now. Your dispatcher will assign one."
 
 ## Start a trip
-1. Find the trip. It shows the route, container and customer.
+1. Find the trip. It shows the route, container, customer and, if one is assigned, the trailer plate.
 2. Press **Start trip** when you leave.
 
 ## Deliver

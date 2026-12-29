@@ -9,7 +9,7 @@ access: /staff
 
 ## Add an employee
 1. Press **Add employee**.
-2. Type the **Full name** (required) and **Phone**. The same name and phone cannot be added twice.
+2. Type the **Full name** (required) and **Phone** (and a **Second phone** if they have one; both are shared in the vehicle details). The same name and phone cannot be added twice.
 3. Choose the **Role**: Driver, Turnboy, Mechanic, Office or Other.
 4. Type the **Monthly salary (TZS)**.
 5. For drivers, type **Pay per trip (TZS, drivers)**. It is "Paid on top of the salary for each delivered job." Other roles must have 0.

@@ -10,15 +10,15 @@ Every person has one role. The role decides which pages appear in the sidebar an
 |---|---|
 | **Owner** | Everything, including users, the Activity Log, AI Assistant settings and System Status |
 | **Manager** | Everything except user management, the Activity Log, AI Assistant settings and System Status |
-| **Dispatcher** | Jobs, customers, locations, trucks, live tracking, attendance, Daily Operations and Staff Daily reports |
-| **Accountant** | Customers, route rates, invoices, payments, expenses, payroll, cash flow, Sales, Expenses and Profit reports |
+| **Dispatcher** | Jobs, customers, locations, trucks, trailers (view), live tracking, attendance, Daily Operations and Staff Daily reports |
+| **Accountant** | Customers, route rates, trailers (view), invoices, payments, expenses, payroll, cash flow, Sales, Expenses and Profit reports |
 | **Store keeper** | Inventory, maintenance, Inventory report |
 | **Driver** | Only **My jobs**: start and deliver their own trips |
 
 ## Who can change what
-- Only an **Owner** or **Manager** can change route rates, trucks, staff, payroll and a job's price.
+- Only an **Owner** or **Manager** can change route rates, trucks, trailers, trailer owners, staff, payroll and a job's price.
 - Dispatchers can create and edit jobs, customers, locations and attendance.
-- Accountants can edit customers, expenses, invoices and payroll.
+- Accountants can edit customers, expenses, invoices and payroll, and record trailer rent payments.
 - Store keepers can edit inventory and maintenance.
 
 Everyone can open **My Account** and **Help**.

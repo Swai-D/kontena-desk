@@ -42,6 +42,10 @@ order: 4
 
 **Where do I mark who came to work?** **Attendance** ([Attendance](help:fleet-and-people/attendance)).
 
+**Where do I record the trailers we rent?** Under **Trailers**, with their owners and monthly rent ([Trailers](help:fleet-and-people/trailers)).
+
+**How do I send a truck's details to a depot or agent?** Press **Share on WhatsApp** on Live Tracking or **Share vehicle details** on the job page ([Live tracking](help:jobs/live-tracking)).
+
 **Why are trucks not on the map?** No GPS provider is connected yet, or the truck has no tracker ID ([Live tracking](help:jobs/live-tracking)).
 
 ## Money

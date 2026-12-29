@@ -6,7 +6,7 @@ import { saveEmployee, type StaffFormState } from "@/app/(app)/staff/actions";
 import { TextField, SelectField } from "@/components/ui/FormFields";
 
 export type StaffDefaults = {
-  id?: string; fullName?: string; role?: string; phone?: string | null; licenceNumber?: string | null; licenceExpiry?: string;
+  id?: string; fullName?: string; role?: string; phone?: string | null; altPhone?: string | null; licenceNumber?: string | null; licenceExpiry?: string;
   baseSalary?: number; perTripPay?: number; hiredAt?: string; notes?: string | null;
 };
 
@@ -29,6 +29,7 @@ export function StaffForm({ defaults = {} }: { defaults?: StaffDefaults }) {
         <TextField label="Full name" name="fullName" required defaultValue={v("fullName")} />
         <SelectField label="Role" name="role" required defaultValue={v("role") ?? "DRIVER"} options={roles} />
         <TextField label="Phone" name="phone" type="tel" inputMode="tel" defaultValue={v("phone")} />
+        <TextField label="Second phone" name="altPhone" type="tel" inputMode="tel" defaultValue={v("altPhone")} />
         <TextField label="Driving licence number" name="licenceNumber" defaultValue={v("licenceNumber")} />
         <TextField label="Licence expires" name="licenceExpiry" type="date" defaultValue={v("licenceExpiry")} />
         <TextField label="Hired on" name="hiredAt" type="date" defaultValue={v("hiredAt")} />

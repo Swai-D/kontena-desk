@@ -27,8 +27,11 @@ export const todayInputValue = () =>
 
 export const openStatuses: JobStatus[] = ["PENDING", "ASSIGNED", "IN_TRANSIT"];
 
-/** Why this truck and driver cannot be put on a job, or null if they can. */
-export async function assignmentProblem(truckId: string, driverId: string): Promise<string | null> {
+/**
+ * Why this truck, driver and trailer cannot be put on a job, or null if they can.
+ * The trailer is optional; pass `jobId` when re-assigning so the job does not block itself.
+ */
+export async function assignmentProblem(truckId: string, driverId: string, trailerId?: string | null, jobId?: string): Promise<string | null> {
   const [truck, driver] = await Promise.all([
     db.truck.findUnique({ where: { id: truckId } }),
     db.employee.findUnique({ where: { id: driverId } }),
@@ -37,6 +40,13 @@ export async function assignmentProblem(truckId: string, driverId: string): Prom
   if (!driver || driver.role !== "DRIVER") return "Driver not found.";
   if (truck.status === "MAINTENANCE" || truck.status === "INACTIVE") return `${truck.plateNumber} is not available (${truck.status.toLowerCase()}).`;
   if (driver.status !== "ACTIVE") return `${driver.fullName} is not active.`;
+  if (trailerId) {
+    const trailer = await db.trailer.findUnique({ where: { id: trailerId } });
+    if (!trailer) return "Trailer not found.";
+    if (trailer.status !== "AVAILABLE") return `${trailer.plateNumber} is not available (${trailer.status === "RETURNED" ? "returned to its owner" : "in maintenance"}).`;
+    const busy = await db.job.findFirst({ where: { trailerId, status: "IN_TRANSIT", ...(jobId ? { id: { not: jobId } } : {}) }, select: { jobNumber: true } });
+    if (busy) return `${trailer.plateNumber} is already on ${busy.jobNumber}. Deliver that job first.`;
+  }
   return null;
 }
 

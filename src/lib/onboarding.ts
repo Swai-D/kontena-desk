@@ -17,6 +17,7 @@ const STEPS: StepDef[] = [
   { key: "customers", title: "Add your first customer", hint: "A shipping line, depot or clearing agent you haul for.", href: "/customers", guide: "customers-and-prices/customers" },
   { key: "rates", title: "Set your route prices", hint: "The fixed price for each route and container size.", href: "/rates", guide: "customers-and-prices/route-rates" },
   { key: "trucks", title: "Add your trucks", hint: "Plate number, make and status of every truck.", href: "/trucks", guide: "fleet-and-people/add-a-truck" },
+  { key: "trailers", title: "Add your trailers", hint: "The trailers you rent: owner, plate number and monthly rent.", href: "/trailers", guide: "fleet-and-people/trailers" },
   { key: "staff", title: "Add your drivers and staff", hint: "Their pay: monthly salary and pay per trip.", href: "/staff", guide: "fleet-and-people/drivers-and-staff" },
   { key: "driverLogins", title: "Give drivers their own login", hint: "So each driver can start and deliver trips on a phone.", href: "/settings/users", guide: "account-and-settings/users-and-roles" },
   { key: "team", title: "Add your team members", hint: "Create their logins and choose their roles.", href: "/settings/users", guide: "account-and-settings/users-and-roles" },
@@ -31,7 +32,7 @@ const STEPS: StepDef[] = [
 ];
 
 export async function getChecklist(user: { id: string; role: UserRole }): Promise<Checklist> {
-  const [me, aiRow, locations, customers, rates, trucks, staff, driverLogins, team, tracking, job, delivered, invoice, payment, expense, inventory] =
+  const [me, aiRow, locations, customers, rates, trucks, trailers, staff, driverLogins, team, tracking, job, delivered, invoice, payment, expense, inventory] =
     await Promise.all([
       db.user.findUnique({ where: { id: user.id }, select: { checklistHidden: true } }),
       db.aiSettings.findUnique({ where: { id: 1 }, select: { keys: true } }),
@@ -39,6 +40,7 @@ export async function getChecklist(user: { id: string; role: UserRole }): Promis
       db.customer.count(),
       db.routeRate.count(),
       db.truck.count(),
+      db.trailer.count(),
       db.employee.count(),
       db.user.count({ where: { role: "DRIVER" } }),
       db.user.count({ where: { isActive: true, role: { not: "DRIVER" } } }),
@@ -55,6 +57,7 @@ export async function getChecklist(user: { id: string; role: UserRole }): Promis
     customers: customers > 0,
     rates: rates > 0,
     trucks: trucks > 0,
+    trailers: trailers > 0,
     staff: staff > 0,
     driverLogins: driverLogins > 0,
     team: team > 1,

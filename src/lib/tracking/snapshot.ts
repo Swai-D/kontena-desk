@@ -37,7 +37,7 @@ export async function trackingSnapshot(): Promise<TrackingSnapshot> {
       jobs: {
         where: { OR: [{ status: { in: ["IN_TRANSIT", "ASSIGNED"] } }, { scheduledAt: { gte: startOfDay() }, status: "DELIVERED" }] },
         orderBy: { scheduledAt: "asc" },
-        include: { pickup: true, dropoff: true, customer: true, driver: true },
+        include: { pickup: true, dropoff: true, customer: true, driver: true, trailer: { select: { plateNumber: true } } },
       },
     },
   });
@@ -82,6 +82,7 @@ export async function trackingSnapshot(): Promise<TrackingSnapshot> {
         model: [t.make, t.model].filter(Boolean).join(" "),
         status: t.status,
         driver: driver ? { name: driver.fullName, phone: driver.phone } : null,
+        trailer: current?.trailer?.plateNumber ?? null,
         position: (t.trackerId ? byDevice.get(t.trackerId) : byPlate.get(key(t.plateNumber))) ?? null,
         jobs: t.jobs.map((j) => ({
           id: j.id,

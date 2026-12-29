@@ -57,7 +57,7 @@ export default async function StaffMemberPage({ params, searchParams }: { params
         </div>
         <div>
           <h2 className="text-lg text-title mb-3">Edit details</h2>
-          <StaffForm defaults={{ id: p.id, fullName: p.fullName, role: p.role, phone: p.phone, licenceNumber: p.licenceNumber, licenceExpiry: iso(p.licenceExpiry), baseSalary: p.baseSalary, perTripPay: p.perTripPay, hiredAt: iso(p.hiredAt), notes: p.notes }} />
+          <StaffForm defaults={{ id: p.id, fullName: p.fullName, role: p.role, phone: p.phone, altPhone: p.altPhone, licenceNumber: p.licenceNumber, licenceExpiry: iso(p.licenceExpiry), baseSalary: p.baseSalary, perTripPay: p.perTripPay, hiredAt: iso(p.hiredAt), notes: p.notes }} />
         </div>
       </div>
     </>

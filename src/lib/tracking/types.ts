@@ -31,6 +31,7 @@ export type TrackedTruck = {
   model: string;
   status: string;
   driver: { name: string; phone: string | null } | null;
+  trailer: string | null; // plate of the trailer on the current trip
   position: Position | null;
   jobs: TrackedJob[];
 };

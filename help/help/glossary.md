@@ -39,3 +39,7 @@ order: 5
 | **AI Advisor** | The chat page where you ask questions about the business and get answers based on the company's own data |
 | **API key** | A secret code from an AI provider that lets the system use its model. Kept encrypted; only the last 4 characters are shown |
 | **Activity Log** | The Owner's record of who changed what |
+| **Horse** | The truck (the pulling vehicle), as opposed to its trailer |
+| **Trailer** | The rented platform that carries the container, pulled by a truck; it has its own plate and owner |
+| **Trailer owner** | The person or company we rent a trailer from |
+| **Trailer rent** | The monthly amount paid to a trailer owner, recorded as an expense |

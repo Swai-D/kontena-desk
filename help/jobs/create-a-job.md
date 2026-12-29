@@ -14,7 +14,7 @@ access: /jobs
 4. The **Price** appears from the rate card. If it says "No rate for this route and size.", add the rate first ([Route rates](help:customers-and-prices/route-rates)).
 5. Set the **Job date**.
 6. Optional: **Container number** (for example `MSKU1234567`), **Booking / delivery order reference** and **Notes**.
-7. Optional: pick a **Truck** and **Driver** now, or leave **Assign later**. Pick both or neither.
+7. Optional: pick a **Truck** and **Driver** now, or leave **Assign later**. Pick both or neither. You can also pick a **Trailer (optional)**, but only together with a truck and a driver.
 8. Press the button to create the job.
 
 ## Price
@@ -27,6 +27,7 @@ access: /jobs
 - "Pickup and drop-off must be different places."
 - "There is no rate for this route and size. Add it under Rates, or ask an owner or manager to enter a price."
 - "Pick both a truck and a driver, or leave both empty."
+- A trailer needs a truck and a driver too.
 - "Pick an active customer." and "Pick active locations." mean the customer or place was deactivated.
 
 ## Related

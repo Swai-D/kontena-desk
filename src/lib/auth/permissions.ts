@@ -12,6 +12,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
     "/rates",
     "/locations",
     "/trucks",
+    "/trailers",
     "/tracking",
     "/attendance",
     "/reports/daily-operations",
@@ -20,6 +21,7 @@ const allowed: Record<Exclude<UserRole, "OWNER" | "MANAGER">, string[]> = {
   ACCOUNTANT: [
     "/assistant",
     "/receivables",
+    "/trailers",
     "/customers",
     "/rates",
     "/invoices",
@@ -73,12 +75,12 @@ export const roleDescriptions: Record<UserRole, string> = {
   DRIVER: "Only their own trips: start and deliver (linked to a driver record)",
 };
 
-export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price" | "trucks:edit" | "maintenance:edit" | "staff:edit" | "attendance:edit" | "expenses:edit" | "expenses:delete" | "invoices:edit" | "inventory:edit" | "payroll:edit" | "import:edit";
+export type Capability = "customers:edit" | "locations:edit" | "rates:edit" | "jobs:edit" | "jobs:price" | "trucks:edit" | "trailers:edit" | "maintenance:edit" | "staff:edit" | "attendance:edit" | "expenses:edit" | "expenses:delete" | "invoices:edit" | "inventory:edit" | "payroll:edit" | "import:edit";
 
 /** Who may change data (as opposed to just viewing a page they can open). */
 const capabilities: Record<UserRole, Capability[]> = {
-  OWNER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete", "invoices:edit", "inventory:edit", "payroll:edit", "import:edit"],
-  MANAGER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete", "invoices:edit", "inventory:edit", "payroll:edit", "import:edit"],
+  OWNER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "trailers:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete", "invoices:edit", "inventory:edit", "payroll:edit", "import:edit"],
+  MANAGER: ["customers:edit", "locations:edit", "rates:edit", "jobs:edit", "jobs:price", "trucks:edit", "trailers:edit", "maintenance:edit", "staff:edit", "attendance:edit", "expenses:edit", "expenses:delete", "invoices:edit", "inventory:edit", "payroll:edit", "import:edit"],
   DISPATCHER: ["customers:edit", "locations:edit", "jobs:edit", "attendance:edit"],
   ACCOUNTANT: ["customers:edit", "expenses:edit", "invoices:edit", "payroll:edit"],
   STORE_KEEPER: ["maintenance:edit", "inventory:edit"],

@@ -18,7 +18,7 @@ import { deleteExpense } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Expenses" };
 
-const cats = ["FUEL", "REPAIRS", "TYRES", "TOLLS_PARKING", "DRIVER_ALLOWANCE", "OFFICE", "INSURANCE_LICENCE", "SALARIES", "OTHER"] as const;
+const cats = ["FUEL", "REPAIRS", "TYRES", "TOLLS_PARKING", "DRIVER_ALLOWANCE", "OFFICE", "INSURANCE_LICENCE", "SALARIES", "TRAILER_RENT", "OTHER"] as const;
 const PAGE_SIZE = 30;
 const th = "text-left py-2 px-2 font-semibold text-gray-900";
 const card = "bg-white border border-border-color rounded-md p-4";

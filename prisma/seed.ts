@@ -123,7 +123,10 @@ async function main() {
   await db.creditNote.deleteMany();
   await db.payment.deleteMany();
   await db.expense.deleteMany();
+  await db.trailerRentPayment.deleteMany();
   await db.job.deleteMany();
+  await db.trailer.deleteMany();
+  await db.trailerOwner.deleteMany();
   await db.invoice.deleteMany();
   await db.payrollEntry.deleteMany();
   await db.attendance.deleteMany();
@@ -2063,6 +2066,23 @@ async function main() {
     }
   }
 
+  // ── Rented trailers: one per truck, from a few owners, 500k to 700k a month ──
+  const trailerOwnerRows: Prisma.TrailerOwnerCreateManyInput[] = ["Mwanga Transport Co", "Kilimo Trailers Ltd", "Hassan Ally", "Lakeside Haulage"].map((name, i) => ({
+    id: `towner-${i + 1}`,
+    name,
+    phone: `+25575500${pad(i + 1, 4)}`,
+  }));
+  const trailerRows: Prisma.TrailerCreateManyInput[] = truckRows.map((t, i) => ({
+    id: `trailer-${pad(i + 1, 3)}`,
+    plateNumber: `T${300 + i * 11} ${["DLH", "DKM", "DNB", "DPQ"][i % 4]}`,
+    ownerId: trailerOwnerRows[i % trailerOwnerRows.length].id!,
+    trailerType: i % 3 === 0 ? "Skeletal 20ft" : "Skeletal 40ft",
+    capacityTons: [28, 31, 34][i % 3],
+    monthlyRent: 500_000 + (i % 5) * 50_000,
+    rentFrom: new Date("2026-01-01T00:00:00+03:00"),
+  }));
+  const trailerByTruck = new Map(truckRows.map((t, i) => [t.id as string, trailerRows[i].id as string]));
+
   // ── Insert everything in dependency order ──
   const jobRows: Prisma.JobCreateManyInput[] = jobSeeds.map((job) => ({
     id: job.id,
@@ -2078,6 +2098,7 @@ async function main() {
     startedAt: job.startedAt,
     deliveredAt: job.deliveredAt,
     truckId: job.truckId,
+    trailerId: job.truckId ? trailerByTruck.get(job.truckId) ?? null : null,
     driverId: job.driverId,
     price: job.price,
     extraCharges: job.extraCharges,
@@ -2091,6 +2112,8 @@ async function main() {
   await db.location.createMany({ data: locationRows });
   await db.customer.createMany({ data: customerRows });
   await db.truck.createMany({ data: truckRows });
+  await db.trailerOwner.createMany({ data: trailerOwnerRows });
+  await db.trailer.createMany({ data: trailerRows });
   await db.employee.createMany({ data: employeeRows });
   await db.routeRate.createMany({ data: rateRows });
   await db.truckDocument.createMany({ data: docRows });
